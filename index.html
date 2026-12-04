@@ -1,0 +1,1185 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1d7a4c"><title>Kili: Speak Malayalam</title><style>@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(fonts/Baloo2-devanagari.woff2) format('woff2');unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;}
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(fonts/Baloo2-latin.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Baloo Chettan 2';font-weight:400 800;font-display:swap;src:url(fonts/BalooChettan2-malayalam.woff2) format('woff2');unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832;}
+@font-face{font-family:'Baloo Chettan 2';font-weight:400 800;font-display:swap;src:url(fonts/BalooChettan2-latin.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+/* Layout: one-column phone app. Header bar, scrolling screen, bottom tab bar. Kerala palette: banana-leaf green, kasavu gold, backwater teal. */
+:root{
+  --bg:#eef4ee; --card:#ffffff; --ink:#13271c; --mute:#5d7366; --line:#d5e2d8;
+  --leaf:#1d7a4c; --leaf-deep:#125c37; --leaf-soft:#d9efe2;
+  --gold:#e0a113; --gold-deep:#a8760a; --gold-soft:#fbefc9;
+  --teal:#13808f; --teal-soft:#d4eef1;
+  --red:#d2473a; --red-soft:#fbe0dc;
+  --lock:#c9d6cd;
+  --f-ml:"Baloo Chettan 2","Noto Sans Malayalam","Manjari",sans-serif;
+  --f-ui:"Baloo 2","Baloo Chettan 2","Noto Sans Devanagari","Noto Sans",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1711; --card:#15241b; --ink:#e4efe7; --mute:#93ab9c; --line:#26392d;
+  --leaf:#36b874; --leaf-deep:#1f8a51; --leaf-soft:#173a27;
+  --gold:#f2b93b; --gold-deep:#b8860f; --gold-soft:#3a2f12;
+  --teal:#3fb7c6; --teal-soft:#123338;
+  --red:#ef6a5c; --red-soft:#3d1c18; --lock:#2c3e33; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0c1711; --card:#15241b; --ink:#e4efe7; --mute:#93ab9c; --line:#26392d;
+  --leaf:#36b874; --leaf-deep:#1f8a51; --leaf-soft:#173a27;
+  --gold:#f2b93b; --gold-deep:#b8860f; --gold-soft:#3a2f12;
+  --teal:#3fb7c6; --teal-soft:#123338;
+  --red:#ef6a5c; --red-soft:#3d1c18; --lock:#2c3e33; color-scheme:dark;}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:17px;line-height:1.4;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.ml{font-family:var(--f-ml);line-height:1.25}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:2px solid var(--line);background:var(--bg)}
+.brand{font-family:var(--f-ml);font-weight:800;font-size:24px;color:var(--leaf);display:flex;align-items:center;gap:6px;margin-right:auto}
+.brand svg{width:32px;height:32px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:16px;padding:4px 10px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-variant-numeric:tabular-nums}
+.chip.fire{color:#e8641c}.chip.fire.off{color:var(--mute);filter:grayscale(1)}
+.chip.xp{color:var(--gold-deep)}
+:root[data-theme="dark"] .chip.xp{color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip.xp{color:var(--gold)}}
+.ring{width:34px;height:34px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px}
+
+/* tab bar */
+.tabs{display:flex;border-top:2px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:0;font-size:13px;font-weight:700;color:var(--mute)}
+.tabs button .ic{font-size:22px;line-height:1.2;font-family:var(--f-ml)}
+.tabs button.on{color:var(--leaf)}
+.tabs button.on .ic{transform:scale(1.12)}
+
+/* kili speech */
+.kili-say{display:flex;gap:10px;align-items:flex-end;margin:6px 0 14px}
+.kili-say svg{width:58px;height:58px;flex:none}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:15px;position:relative;min-width:0}
+.bubble b{color:var(--leaf)}
+
+/* path */
+.unit-head{margin:22px 0 6px;padding:10px 14px;border-radius:16px;background:var(--leaf);color:#fff;display:flex;align-items:center;gap:10px;box-shadow:0 4px 0 var(--leaf-deep)}
+.unit-head .t{font-weight:800;font-size:17px;line-height:1.2}
+.unit-head .s{font-size:13px;opacity:.85}
+.unit-head.sec-words{background:var(--teal);box-shadow:0 4px 0 #0b5d68}
+.unit-head.sec-phrases{background:var(--gold-deep);box-shadow:0 4px 0 #7a5507}
+.path{display:flex;flex-direction:column;align-items:center;gap:30px;padding:30px 0 6px}
+.node{position:relative;width:76px;height:72px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-ml);font-size:30px;font-weight:800;background:var(--leaf);color:#fff;box-shadow:0 7px 0 var(--leaf-deep);transition:transform .1s}
+.node:active{transform:translateY(5px);box-shadow:0 2px 0 var(--leaf-deep)}
+.node.lock{background:var(--lock);color:var(--mute);box-shadow:0 7px 0 var(--line)}
+.node.done{background:var(--gold);box-shadow:0 7px 0 var(--gold-deep);color:#3b2a02}
+.node.cur::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--leaf);opacity:.35;animation:pulse 1.6s infinite}
+.node .stars{position:absolute;bottom:-26px;font-size:13px;letter-spacing:-2px;white-space:nowrap}
+.node-label{font-size:13px;font-weight:700;color:var(--mute);margin-top:30px;text-align:center;max-width:200px;line-height:1.2}
+.node-wrap{display:flex;flex-direction:column;align-items:center}
+.start-pop{position:absolute;top:-38px;background:var(--card);border:2px solid var(--line);color:var(--leaf);font-family:var(--f-ui);font-size:14px;font-weight:800;padding:2px 10px;border-radius:10px;white-space:nowrap;animation:bob 1.2s ease-in-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.25);opacity:0}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+
+/* generic */
+h2{font-size:24px;margin:8px 0 4px;text-wrap:balance;line-height:1.2}
+.sub{color:var(--mute);font-size:15px;margin:0 0 14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
+.btn{display:block;width:100%;padding:14px 16px;border-radius:16px;background:var(--leaf);color:#fff;font-weight:800;font-size:18px;box-shadow:0 5px 0 var(--leaf-deep);text-transform:uppercase;letter-spacing:.04em}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--leaf-deep)}
+.btn:disabled{background:var(--lock);color:var(--mute);box-shadow:0 5px 0 var(--line);cursor:default}
+.btn.gold{background:var(--gold);color:#3b2a02;box-shadow:0 5px 0 var(--gold-deep)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.red{background:var(--red);box-shadow:0 5px 0 #8f2a20}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+
+/* onboarding */
+.onb{display:flex;flex-direction:column;gap:14px;padding-top:10px}
+.onb .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.onb .hero svg{width:120px;height:120px}
+.onb .hero .big{font-family:var(--f-ml);font-size:46px;font-weight:800;color:var(--leaf);line-height:1}
+.choice{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;border:2px solid var(--line);background:var(--card);text-align:left;box-shadow:0 4px 0 var(--line);width:100%}
+.choice.on{border-color:var(--leaf);background:var(--leaf-soft);box-shadow:0 4px 0 var(--leaf)}
+.choice .ic{font-size:30px;width:48px;text-align:center;font-weight:800}
+.choice .t{font-weight:800;font-size:18px}.choice .d{font-size:14px;color:var(--mute)}
+
+/* lesson */
+.lesson-top{display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px))}
+.x{font-size:26px;color:var(--mute);width:34px;height:34px;line-height:1}
+.bar{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px;transition:width .35s cubic-bezier(.3,1.4,.6,1);position:relative}
+.bar i::after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:9px;background:rgba(255,255,255,.35)}
+.combo{font-weight:800;color:#e8641c;font-size:15px;min-width:44px;text-align:right}
+.ex{flex:1;overflow-y:auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+.ex-foot{padding:12px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top:2px solid var(--line)}
+.q{font-size:21px;font-weight:800;margin:4px 0 0;text-wrap:balance}
+.prompt{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 10px;min-height:120px}
+.glyph{font-family:var(--f-ml);font-weight:700;font-size:96px;line-height:1.1;color:var(--ink)}
+.glyph.mid{font-size:56px}.glyph.sm{font-size:36px}
+.spk{width:64px;height:64px;border-radius:18px;background:var(--teal);color:#fff;font-size:30px;display:grid;place-items:center;box-shadow:0 5px 0 #0b5d68;flex:none}
+.spk:active{transform:translateY(3px);box-shadow:0 2px 0 #0b5d68}
+.spk.sm{width:44px;height:44px;font-size:20px;border-radius:13px;box-shadow:0 4px 0 #0b5d68}
+.spk.slow{background:var(--teal-soft);color:var(--teal);box-shadow:0 4px 0 var(--line)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.one{grid-template-columns:1fr}
+.opt{min-height:74px;padding:10px;border-radius:16px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-width:0;word-break:break-word}
+.opt .ml{font-size:34px;font-weight:700}
+.opts.one .opt .ml{font-size:24px}
+.opt.sel{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 4px 0 var(--teal)}
+.opt.good{border-color:var(--leaf);background:var(--leaf-soft);box-shadow:0 4px 0 var(--leaf)}
+.opt.bad{border-color:var(--red);background:var(--red-soft);box-shadow:0 4px 0 var(--red);animation:shake .35s}
+.opt.gone{opacity:.25;pointer-events:none;transform:scale(.94);transition:.25s}
+.opt:active{transform:translateY(2px)}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes popin{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.pop{animation:popin .35s ease-out}
+
+/* intro card */
+.teach{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 14px}
+.teach .new{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-deep);background:var(--gold-soft);padding:2px 10px;border-radius:99px}
+.teach .tr{font-size:28px;font-weight:800;color:var(--leaf)}
+.teach .snd{color:var(--mute);font-size:16px}
+.eq{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;background:var(--teal-soft);color:var(--teal);padding:6px 14px;border-radius:14px}
+.eq .dv{font-size:32px;color:var(--ink)}
+.exw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:6px}
+.exw .w{flex:1;min-width:0}
+.exw .w .ml{font-size:26px;font-weight:700}
+.exw .w .m{font-size:14px;color:var(--mute)}
+.badge{display:inline-block;font-size:13px;font-weight:800;background:var(--gold-soft);color:var(--gold-deep);padding:3px 10px;border-radius:99px}
+.note{font-size:14px;color:var(--mute);background:var(--bg);border-radius:12px;padding:8px 12px}
+.deva{font-size:18px;color:var(--teal);font-weight:700}
+
+/* match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.match .opt{min-height:64px}
+.match .opt .ml{font-size:28px}
+
+/* build */
+.answer{min-height:76px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:6px 0 10px}
+.answer.lined{background:repeating-linear-gradient(transparent 0 66px,var(--line) 66px 68px)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:6px}
+.tile{padding:6px 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-family:var(--f-ml);font-size:28px;font-weight:700;min-width:52px}
+.tile.used{visibility:hidden}
+.tile.small{font-size:22px}
+
+/* trace */
+.trace-wrap{position:relative;width:100%;max-width:330px;aspect-ratio:1;margin:0 auto;border-radius:22px;background:var(--card);border:2px dashed var(--line);touch-action:none}
+.trace-wrap canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:22px}
+.trace-tools{display:flex;gap:10px;justify-content:center}
+.trace-tools .btn{width:auto;padding:10px 18px;font-size:15px}
+
+/* feedback sheet */
+.fb{position:absolute;left:0;right:0;bottom:0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,1.2,.4,1);z-index:20;display:flex;flex-direction:column;gap:10px}
+.fb.show{transform:none}
+.fb.good{background:var(--leaf-soft);color:var(--leaf)}
+.fb.bad{background:var(--red-soft);color:var(--red)}
+.fb .h{font-size:22px;font-weight:800;display:flex;align-items:center;gap:8px}
+.fb .h .ml{font-size:24px}
+.fb .d{font-size:16px;color:var(--ink)}
+.fb .d .ml{font-size:22px;font-weight:700}
+.fb .btn.red{background:var(--red)}
+
+/* complete */
+.done-screen{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding-top:20px}
+.done-screen svg.kili{width:140px;height:140px;animation:popin .5s}
+.big-stars{font-size:44px;letter-spacing:4px}
+.big-stars span{display:inline-block;animation:popin .45s both}
+.big-stars span.off{filter:grayscale(1);opacity:.3}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.stat{border-radius:16px;border:2px solid var(--line);overflow:hidden;background:var(--card)}
+.stat .l{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:4px;color:#fff;background:var(--gold)}
+.stat:nth-child(2) .l{background:var(--leaf)}
+.stat:nth-child(3) .l{background:#e8641c}
+.stat .v{font-size:24px;font-weight:800;padding:8px 4px;font-variant-numeric:tabular-nums}
+
+/* practice */
+.pcard{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);text-align:left;width:100%}
+.pcard .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;flex:none;font-family:var(--f-ml);font-weight:800}
+.pcard .t{font-weight:800;font-size:18px}.pcard .d{font-size:14px;color:var(--mute)}
+.timer{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--teal);min-width:56px;text-align:right}
+.timer.low{color:var(--red);animation:shake .5s infinite}
+
+/* letters chart */
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.lt{aspect-ratio:1;border-radius:14px;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0}
+.lt .ml{font-size:30px;font-weight:700}
+.lt small{font-size:12px;color:var(--mute);font-weight:700;line-height:1}
+.lt.seen{border-color:var(--leaf)}
+.sec-t{font-weight:800;font-size:15px;color:var(--mute);margin:18px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+
+/* modal sheet */
+.scrim{position:absolute;inset:0;background:rgba(5,20,12,.45);z-index:30;display:flex;align-items:flex-end;animation:fade .2s}
+.sheet{background:var(--bg);width:100%;border-radius:24px 24px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:92%;overflow-y:auto;animation:up .25s cubic-bezier(.2,1.1,.4,1)}
+@keyframes up{from{transform:translateY(60%)}}
+@keyframes fade{from{opacity:0}}
+
+/* profile */
+.week{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:10px}
+.week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.week .d i{display:block;width:100%;max-width:30px;border-radius:8px 8px 3px 3px;background:var(--leaf);min-height:4px}
+.week .d.today i{background:var(--gold)}
+.week .d span{font-size:12px;color:var(--mute);font-weight:700}
+.week .d b{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:2px solid var(--line)}
+.set:last-child{border-bottom:0}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;border:2px solid var(--line)}
+.seg button{padding:6px 12px;border-radius:9px;font-weight:800;font-size:15px;color:var(--mute)}
+.seg button.on{background:var(--leaf);color:#fff}
+
+.toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:14px;font-size:14px;font-weight:700;z-index:50;max-width:90%;text-align:center;animation:popin .25s}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:40}
+.xp-fly{position:absolute;font-weight:800;color:var(--gold-deep);font-size:20px;z-index:45;pointer-events:none;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translateY(-80px);opacity:0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- v2: speaking & listening ---------- */
+.uic{font-size:30px;line-height:1;flex:none}
+.rd{display:flex;flex-direction:column;align-items:center;gap:2px}
+.rd .p{font-size:24px;font-weight:800;color:var(--leaf);line-height:1.2}
+.rd .s{font-size:16px;color:var(--mute);font-weight:600}
+.rd .m{font-size:16px;color:var(--mute)}
+.rd.big .p{font-size:32px}
+.teach .emo{font-size:68px;line-height:1}
+.teach .emo.sm{font-size:44px}
+.teach .mean{font-size:20px;font-weight:800}
+.tile.small{font-family:var(--f-ui);font-size:19px}
+.spk.talking{animation:talk .5s ease-in-out infinite alternate}
+@keyframes talk{to{transform:scale(1.08)}}
+.kili-talk svg{width:84px;height:84px}
+.opt .oe{font-size:26px;flex:none}
+.opts.one .opt{justify-content:flex-start;text-align:left;min-height:62px;font-size:17px}
+.big-rd{font-size:20px;font-weight:800;color:var(--leaf)}
+.opt .om{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.opt:has(.om){flex-direction:column;align-items:flex-start;gap:2px}
+.sndopt .wave{font-size:24px}
+.sndopt .lbl{font-size:20px;font-weight:800;color:var(--teal)}
+.sndopt .rv{font-size:16px;color:var(--leaf);margin-left:auto}
+.hide-rv .sndopt .rv{visibility:hidden}
+.mrd{font-weight:800;font-size:16px;color:var(--leaf)}
+.hint-m{text-align:center;font-weight:700;color:var(--mute)}
+.ans{font-weight:800}
+.fb .spk.sm{width:34px;height:34px;font-size:16px;display:inline-grid;vertical-align:middle;box-shadow:0 3px 0 #0b5d68}
+.plist{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;gap:10px;align-items:center}
+.pl .e{font-size:26px;width:36px;text-align:center;flex:none}
+.pl b{display:block;color:var(--leaf)}
+.pl small{color:var(--mute);font-size:14px}
+/* mic */
+.saybox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 4px;text-align:center}
+.mic{width:96px;height:96px;border-radius:50%;background:var(--red);color:#fff;font-size:44px;display:grid;place-items:center;box-shadow:0 7px 0 #8f2a20;position:relative}
+.mic:active{transform:translateY(4px);box-shadow:0 3px 0 #8f2a20}
+.mic.on{background:var(--leaf);box-shadow:0 7px 0 var(--leaf-deep)}
+.mic.on::before,.mic.on::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:4px solid var(--leaf);opacity:.6;animation:ripple 1.2s ease-out infinite}
+.mic.on::after{animation-delay:.6s}
+@keyframes ripple{from{transform:scale(.9);opacity:.7}to{transform:scale(1.45);opacity:0}}
+.mic-l{font-weight:800;font-size:17px}
+.mic-l.small{font-size:14px;color:var(--mute);font-weight:600;max-width:320px}
+.heard{min-height:10px}
+.heard .hl{font-size:13px;color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.heard .ht{font-size:20px;font-weight:800}
+.heard .hs{font-size:22px}
+.saybox .btn{width:auto;padding-left:26px;padding-right:26px}
+/* chat */
+.scene{display:flex;gap:12px;align-items:center}
+.scene .sc-e{font-size:46px;flex:none}
+.scene .sc-t{font-weight:800}
+.chat{display:flex;flex-direction:column;gap:10px;padding:4px 0}
+.chat.mini{max-height:220px;overflow:auto}
+.cl{display:flex;gap:8px;align-items:flex-end;transition:opacity .3s,transform .3s}
+.cl.me{flex-direction:row-reverse}
+.cl .av{font-size:30px;flex:none;line-height:1}
+.cl .cb{max-width:78%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:8px 12px;box-shadow:0 3px 0 var(--line)}
+.cl.me .cb{background:var(--leaf-soft);border-color:transparent;border-radius:18px 18px 4px 18px;box-shadow:none}
+.cl .cb .p{font-weight:800;color:var(--leaf);font-size:17px}
+.cl .cb .s{font-size:14px;color:var(--mute)}
+.cl .cb .mn{display:none;font-size:14px;color:var(--ink);border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.cl .cb.show .mn{display:block}
+.cl.wait{opacity:.15;transform:translateY(6px)}
+.cl.now .cb{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.yt{font-weight:800;color:var(--teal);margin:6px 0 8px;font-size:17px}
+/* phrasebook */
+.pb{padding:4px 12px}
+.pbr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
+.pbr:last-child{border-bottom:0}
+.pbr .e{font-size:26px;width:36px;text-align:center;flex:none}
+.pbr .w{flex:1;min-width:0;display:flex;flex-direction:column}
+.pbr b{color:var(--leaf);font-size:17px}
+.pbr small{color:var(--mute);font-size:13px}
+.pbr i{font-style:normal;font-size:14px}
+.pbr .pk{flex:none;opacity:.6}
+.pbr.new{opacity:.55}
+.sec-t small{font-weight:600;color:var(--mute);font-size:12px;margin-left:6px}
+.seg button{white-space:nowrap}
+
+.unit-head.sec-love{background:#c2416b;box-shadow:0 4px 0 #8a2347}
+.her{width:100%;display:flex;flex-direction:column;gap:6px;border:2px solid #f0b6c8;text-align:left}
+.her .hh{font-weight:800;color:#c2416b;font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.her .hb{display:flex;align-items:center;gap:10px}
+.her .hb .e{font-size:34px;flex:none}
+.her .hb .w{flex:1;min-width:0}
+.her .rd{align-items:flex-start}
+.her .rd .p{font-size:20px}
+.her .hm{font-weight:700;font-size:15px}
+.her .hd{font-size:13px;color:var(--mute)}
+:root[data-theme="dark"] .her{border-color:#7a2d47}
+:root[data-theme="dark"] .her .hh{color:#f08aac}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .her{border-color:#7a2d47}:root:not([data-theme="light"]) .her .hh{color:#f08aac}}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kili"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style>body{border-top:env(safe-area-inset-top,0px) solid #1d7a4c}</style></head><body><div id="app"></div>
+<script>window.CONTENT={"version": "2.0", "mode": "spoken", "language": "ml", "explain": ["en", "hi"], "tts_lang": "ml-IN", "units": [{"id": "hello", "icon": "👋", "title": {"en": "Say hello", "hi": "नमस्ते कहें"}, "tip": {"en": "Malayalis often skip \"bye\". They say \"poyittu varaam\": I will go and come back.", "hi": "मलयाली \"बाय\" कम कहते हैं। वे \"पोयिट्टु वराम्\" कहते हैं: जाकर वापस आऊँगा।"}, "items": [{"ml": "നമസ്കാരം", "tr": "namaskaaram", "deva": "नमस्कारम्", "en": "Hello (polite)", "hi": "नमस्ते", "emoji": "🙏"}, {"ml": "സുഖമാണോ?", "tr": "sukhamaano?", "deva": "सुखमाणो?", "en": "Are you well?", "hi": "आप ठीक हैं?", "emoji": "🙂"}, {"ml": "സുഖമാണ്", "tr": "sukhamaanu", "deva": "सुखमाणु", "en": "I'm fine", "hi": "मैं ठीक हूँ", "emoji": "😊"}, {"ml": "എന്തൊക്കെയുണ്ട് വിശേഷം?", "tr": "enthokkeyundu vishesham?", "deva": "ऎन्तॊक्कॆयुण्डु विशेषम्?", "en": "What's new?", "hi": "क्या हाल-चाल?", "emoji": "💬", "note": {"en": "The friendliest way to start a chat.", "hi": "बात शुरू करने का सबसे दोस्ताना तरीका।"}}, {"ml": "ഒന്നുമില്ല", "tr": "onnumilla", "deva": "ऒन्नुमिल्ल", "en": "Nothing much", "hi": "कुछ खास नहीं", "emoji": "🤷"}, {"ml": "നന്ദി", "tr": "nanni", "deva": "नन्नि", "en": "Thank you", "hi": "धन्यवाद / शुक्रिया", "emoji": "💚", "note": {"en": "Written \"nandi\" but everyone says \"nanni\".", "hi": "लिखते \"नन्दि\" हैं, पर बोलते \"नन्नि\" हैं।"}}, {"ml": "ശരി, പിന്നെ കാണാം", "tr": "shari, pinne kaanaam", "deva": "शरि, पिन्नॆ काणाम्", "en": "OK, see you later", "hi": "ठीक है, फिर मिलेंगे", "emoji": "👋"}, {"ml": "പോയിട്ട് വരാം", "tr": "poyittu varaam", "deva": "पोयिट्टु वराम्", "en": "Bye (I'll go and come back)", "hi": "चलता हूँ (जाकर आता हूँ)", "emoji": "🚶"}], "talk": {"cast": {"a": {"emoji": "👩", "name": {"en": "Neighbour chechi", "hi": "पड़ोसन चेच्चि"}}}, "scene": {"en": "You meet your neighbour at the gate.", "hi": "गेट पर पड़ोसन से मुलाकात।"}, "lines": [{"who": "a", "ml": "നമസ്കാരം! സുഖമാണോ?", "tr": "namaskaaram! sukhamaano?", "deva": "नमस्कारम्! सुखमाणो?", "en": "Hello! Are you well?", "hi": "नमस्ते! ठीक हो?"}, {"who": "you", "ml": "നമസ്കാരം, സുഖമാണ്", "tr": "namaskaaram, sukhamaanu", "deva": "नमस्कारम्, सुखमाणु", "en": "Hello, I'm fine", "hi": "नमस्ते, ठीक हूँ"}, {"who": "a", "ml": "എന്തൊക്കെയുണ്ട് വിശേഷം?", "tr": "enthokkeyundu vishesham?", "deva": "ऎन्तॊक्कॆयुण्डु विशेषम्?", "en": "What's new?", "hi": "क्या हाल-चाल?"}, {"who": "you", "ml": "ഒന്നുമില്ല", "tr": "onnumilla", "deva": "ऒन्नुमिल्ल", "en": "Nothing much", "hi": "कुछ खास नहीं"}, {"who": "a", "ml": "ശരി, പിന്നെ കാണാം", "tr": "shari, pinne kaanaam", "deva": "शरि, पिन्नॆ काणाम्", "en": "OK, see you later", "hi": "ठीक है, फिर मिलेंगे"}, {"who": "you", "ml": "പോയിട്ട് വരാം", "tr": "poyittu varaam", "deva": "पोयिट्टु वराम्", "en": "Bye, I'll be off", "hi": "चलता हूँ"}], "quiz": [{"q": {"en": "What did she ask first?", "hi": "उसने सबसे पहले क्या पूछा?"}, "opts": [{"en": "Are you well?", "hi": "ठीक हो?"}, {"en": "What's your name?", "hi": "नाम क्या है?"}, {"en": "Where are you going?", "hi": "कहाँ जा रहे हो?"}], "a": 0}, {"q": {"en": "How did the chat end?", "hi": "बात कैसे खत्म हुई?"}, "opts": [{"en": "See you later", "hi": "फिर मिलेंगे"}, {"en": "Thank you", "hi": "धन्यवाद"}, {"en": "Sorry", "hi": "माफ़ कीजिए"}], "a": 0}]}}, {"id": "love", "icon": "💕", "track": "love", "title": {"en": "Sweet talk", "hi": "प्यार की बातें"}, "tip": {"en": "With your partner use \"nee\" (you) and \"ninne\" (to you). It is warm and close. With elders and strangers, use \"ningal\".", "hi": "पार्टनर से \"नी\" (तुम) और \"निन्नॆ\" (तुम्हें) कहें। यह अपनापन है। बड़ों और अजनबियों से \"निङ्ङळ्\" कहें।"}, "items": [{"ml": "എനിക്ക് നിന്നെ ഇഷ്ടമാണ്", "tr": "enikku ninne ishtamaanu", "deva": "ऎनिक्कु निन्नॆ इष्टमाणु", "en": "I love you (I like you so much)", "hi": "मुझे तुमसे प्यार है", "emoji": "💕", "note": {"en": "The everyday, natural way to say \"I love you\".", "hi": "\"आई लव यू\" कहने का सबसे आम और सहज तरीका।"}}, {"ml": "നീ സുന്ദരിയാണ്", "tr": "nee sundariyaanu", "deva": "नी सुन्दरियाणु", "en": "You're beautiful", "hi": "तुम बहुत सुंदर हो", "emoji": "🌸"}, {"ml": "നിന്റെ ചിരി എനിക്ക് ഇഷ്ടമാണ്", "tr": "ninte chiri enikku ishtamaanu", "deva": "निन्टॆ चिरि ऎनिक्कु इष्टमाणु", "en": "I love your smile", "hi": "मुझे तुम्हारी मुस्कान पसंद है", "emoji": "😊"}, {"ml": "നിന്നെ മിസ്സ് ചെയ്യുന്നു", "tr": "ninne miss cheyyunnu", "deva": "निन्नॆ मिस्स् चॆय्युन्नु", "en": "I miss you", "hi": "तुम्हारी याद आ रही है", "emoji": "🥺", "note": {"en": "Malayalis mix English words in like this all the time.", "hi": "मलयाली ऐसे ही अंग्रेज़ी शब्द मिलाते हैं।"}}, {"ml": "നീ എന്റെ ചക്കരയാണ്", "tr": "nee ente chakkarayaanu", "deva": "नी ऎन्टॆ चक्करयाणु", "en": "You're my sweetheart", "hi": "तुम मेरी जान हो", "emoji": "🍯", "note": {"en": "chakkara = jaggery. Calling someone \"sweet as jaggery\" is pure love.", "hi": "चक्कर = गुड़। \"गुड़ जैसी मीठी\" कहना प्यार है।"}}, {"ml": "നീ ഇല്ലാതെ പറ്റില്ല", "tr": "nee illaathe pattilla", "deva": "नी इल्लातॆ पट्टिल्ल", "en": "I can't manage without you", "hi": "तुम्हारे बिना नहीं रह सकता", "emoji": "🫶"}, {"ml": "എപ്പോഴും നിന്റെ കൂടെ ഉണ്ട്", "tr": "eppozhum ninte koode undu", "deva": "ऎप्पोऴुम् निन्टॆ कूडॆ उण्डु", "en": "I'm always with you", "hi": "मैं हमेशा तुम्हारे साथ हूँ", "emoji": "🤝"}, {"ml": "സത്യം!", "tr": "sathyam!", "deva": "सत्यम्!", "en": "It's true! (I mean it)", "hi": "सच में!", "emoji": "✨"}], "talk": {"cast": {"a": {"emoji": "👩", "name": {"en": "Your girlfriend", "hi": "आपकी गर्लफ्रेंड"}}}, "scene": {"en": "She catches you smiling at her.", "hi": "वह देखती है कि आप उसे देखकर मुस्कुरा रहे हैं।"}, "lines": [{"who": "a", "ml": "എന്താ, എന്നെ നോക്കി ചിരിക്കുന്നത്?", "tr": "enthaa, enne nokki chirikkunnathu?", "deva": "ऎन्ता, ऎन्नॆ नोक्कि चिरिक्कुन्नतु?", "en": "What? Why are you smiling at me?", "hi": "क्या? मुझे देखकर क्यों मुस्कुरा रहे हो?"}, {"who": "you", "ml": "നീ സുന്ദരിയാണ്", "tr": "nee sundariyaanu", "deva": "नी सुन्दरियाणु", "en": "You're beautiful", "hi": "तुम बहुत सुंदर हो"}, {"who": "a", "ml": "പോടാ!", "tr": "podaa!", "deva": "पोडा!", "en": "Oh, stop it! (teasing)", "hi": "चल हट! (मज़ाक में)"}, {"who": "you", "ml": "സത്യം! നിന്റെ ചിരി എനിക്ക് ഇഷ്ടമാണ്", "tr": "sathyam! ninte chiri enikku ishtamaanu", "deva": "सत्यम्! निन्टॆ चिरि ऎनिक्कु इष्टमाणु", "en": "Really! I love your smile", "hi": "सच में! मुझे तुम्हारी मुस्कान पसंद है"}, {"who": "a", "ml": "എനിക്കും നിന്നെ ഇഷ്ടമാണ്", "tr": "enikkum ninne ishtamaanu", "deva": "ऎनिक्कुम् निन्नॆ इष्टमाणु", "en": "I love you too", "hi": "मुझे भी तुमसे प्यार है"}, {"who": "you", "ml": "നീ എന്റെ ചക്കരയാണ്", "tr": "nee ente chakkarayaanu", "deva": "नी ऎन्टॆ चक्करयाणु", "en": "You're my sweetheart", "hi": "तुम मेरी जान हो"}], "quiz": [{"q": {"en": "What did she say near the end?", "hi": "आखिर में उसने क्या कहा?"}, "opts": [{"en": "I love you too", "hi": "मुझे भी तुमसे प्यार है"}, {"en": "Go home", "hi": "घर जाओ"}, {"en": "I'm hungry", "hi": "मुझे भूख लगी है"}], "a": 0}, {"q": {"en": "Why did she ask \"enthaa\"?", "hi": "उसने \"ऎन्ता\" क्यों पूछा?"}, "opts": [{"en": "You were smiling at her", "hi": "आप उसे देखकर मुस्कुरा रहे थे"}, {"en": "You were late", "hi": "आप देर से आए"}, {"en": "You were on your phone", "hi": "आप फ़ोन पर थे"}], "a": 0}]}}, {"id": "care", "icon": "📱", "track": "love", "title": {"en": "Caring check-ins", "hi": "हालचाल और परवाह"}, "tip": {"en": "\"kazhicho?\" (did you eat?) is how Malayalis say \"I care about you\". Ask it every day!", "hi": "\"कऴिच्चो?\" (खाना खाया?) मलयाली में \"मुझे तुम्हारी फ़िक्र है\" कहने का तरीका है। रोज़ पूछें!"}, "items": [{"ml": "കഴിച്ചോ?", "tr": "kazhicho?", "deva": "कऴिच्चो?", "en": "Did you eat?", "hi": "खाना खाया?", "emoji": "🍛"}, {"ml": "എന്ത് ചെയ്യുന്നു?", "tr": "enthu cheyyunnu?", "deva": "ऎन्तु चॆय्युन्नु?", "en": "What are you doing?", "hi": "क्या कर रही हो?", "emoji": "📱"}, {"ml": "വീട്ടിൽ എത്തിയോ?", "tr": "veettil ethiyo?", "deva": "वीट्टिल् ऎत्तियो?", "en": "Did you reach home?", "hi": "घर पहुँच गईं?", "emoji": "🏠"}, {"ml": "സൂക്ഷിച്ച് പോകണേ", "tr": "sookshichu pokane", "deva": "सूक्षिच्चु पोकणे", "en": "Go safely, OK?", "hi": "ध्यान से जाना", "emoji": "🛵"}, {"ml": "ദേഷ്യമാണോ?", "tr": "deshyamaano?", "deva": "देष्यमाणो?", "en": "Are you angry?", "hi": "गुस्सा हो?", "emoji": "😠"}, {"ml": "സോറി, എന്റെ തെറ്റാണ്", "tr": "sorry, ente thettaanu", "deva": "सॉरी, ऎन्टॆ तॆट्टाणु", "en": "Sorry, it's my fault", "hi": "सॉरी, मेरी गलती है", "emoji": "🙏"}, {"ml": "ഉറങ്ങിയോ?", "tr": "urangiyo?", "deva": "उरङ्ङियो?", "en": "Are you asleep?", "hi": "सो गईं?", "emoji": "😴"}, {"ml": "ഗുഡ് നൈറ്റ്, നന്നായി ഉറങ്ങ്", "tr": "good night, nannaayi urangu", "deva": "गुड् नैट्, नन्नायि उरङ्ङु", "en": "Good night, sleep well", "hi": "गुड नाइट, अच्छे से सोना", "emoji": "🌙"}], "talk": {"cast": {"a": {"emoji": "👩", "name": {"en": "Your girlfriend, on the phone", "hi": "फ़ोन पर गर्लफ्रेंड"}}}, "scene": {"en": "You call her in the evening.", "hi": "शाम को आप उसे फ़ोन करते हैं।"}, "lines": [{"who": "you", "ml": "എന്ത് ചെയ്യുന്നു?", "tr": "enthu cheyyunnu?", "deva": "ऎन्तु चॆय्युन्नु?", "en": "What are you doing?", "hi": "क्या कर रही हो?"}, {"who": "a", "ml": "ഒന്നുമില്ല. ഓഫീസിൽ നിന്ന് വന്നതേയുള്ളൂ", "tr": "onnumilla. officeil ninnu vannatheyulloo", "deva": "ऒन्नुमिल्ल। ऑफ़ीसिल् निन्नु वन्नतेयुळ्ळू", "en": "Nothing. I just got back from the office", "hi": "कुछ नहीं। अभी ऑफ़िस से आई हूँ"}, {"who": "you", "ml": "കഴിച്ചോ?", "tr": "kazhicho?", "deva": "कऴिच्चो?", "en": "Did you eat?", "hi": "खाना खाया?"}, {"who": "a", "ml": "ഇല്ല, നല്ല ക്ഷീണം", "tr": "illa, nalla ksheenam", "deva": "इल्ल, नल्ल क्षीणम्", "en": "No, I'm really tired", "hi": "नहीं, बहुत थकी हूँ"}, {"who": "you", "ml": "ദേഷ്യമാണോ?", "tr": "deshyamaano?", "deva": "देष्यमाणो?", "en": "Are you angry?", "hi": "गुस्सा हो?"}, {"who": "a", "ml": "ഇല്ലെടാ. നാളെ വിളിക്കാം", "tr": "illedaa. naale vilikkaam", "deva": "इल्लॆडा। नाळॆ विळिक्काम्", "en": "No, dear. I'll call you tomorrow", "hi": "नहीं यार। कल फ़ोन करती हूँ"}, {"who": "you", "ml": "ഗുഡ് നൈറ്റ്, നന്നായി ഉറങ്ങ്", "tr": "good night, nannaayi urangu", "deva": "गुड् नैट्, नन्नायि उरङ्ङु", "en": "Good night, sleep well", "hi": "गुड नाइट, अच्छे से सोना"}], "quiz": [{"q": {"en": "Where had she just come from?", "hi": "वह अभी कहाँ से आई थी?"}, "opts": [{"en": "The office", "hi": "ऑफ़िस"}, {"en": "The market", "hi": "बाज़ार"}, {"en": "The gym", "hi": "जिम"}], "a": 0}, {"q": {"en": "Was she angry?", "hi": "क्या वह गुस्सा थी?"}, "opts": [{"en": "No, just tired", "hi": "नहीं, बस थकी थी"}, {"en": "Yes, very", "hi": "हाँ, बहुत"}, {"en": "She did not answer", "hi": "उसने जवाब नहीं दिया"}], "a": 0}]}}, {"id": "date", "icon": "🌅", "track": "love", "title": {"en": "Plans together", "hi": "साथ में प्लान"}, "tip": {"en": "\"-aam\" at the end of a verb means \"let's\": pokaam = let's go, kaanaam = let's see.", "hi": "क्रिया के अंत में \"-आम्\" का मतलब \"चलो…\": पोकाम् = चलो चलें, काणाम् = चलो देखें।"}, "items": [{"ml": "നമുക്ക് പുറത്ത് പോകാം", "tr": "namukku purathu pokaam", "deva": "नमुक्कु पुरत्तु पोकाम्", "en": "Let's go out", "hi": "चलो बाहर चलते हैं", "emoji": "🚶"}, {"ml": "ബീച്ചിൽ പോകാം", "tr": "beachil pokaam", "deva": "बीच्चिल् पोकाम्", "en": "Let's go to the beach", "hi": "बीच चलते हैं", "emoji": "🏖️"}, {"ml": "ഒരു സിനിമ കാണാം?", "tr": "oru cinema kaanaam?", "deva": "ऒरु सिनिमा काणाम्?", "en": "Shall we watch a movie?", "hi": "एक फ़िल्म देखें?", "emoji": "🎬"}, {"ml": "എത്ര മണിക്ക്?", "tr": "ethra manikku?", "deva": "ऎत्र मणिक्कु?", "en": "At what time?", "hi": "कितने बजे?", "emoji": "⏰"}, {"ml": "ഞാൻ നിന്നെ പിക്ക് ചെയ്യാം", "tr": "njaan ninne pick cheyyaam", "deva": "ञान् निन्नॆ पिक्क् चॆय्याम्", "en": "I'll pick you up", "hi": "मैं तुम्हें लेने आऊँगा", "emoji": "🛵"}, {"ml": "ഞാൻ വെയിറ്റ് ചെയ്യാം", "tr": "njaan wait cheyyaam", "deva": "ञान् वॆयिट्ट् चॆय्याम्", "en": "I'll wait for you", "hi": "मैं इंतज़ार करूँगा", "emoji": "⌛"}, {"ml": "നിനക്ക് എന്താ വേണ്ടത്?", "tr": "ninakku enthaa vendathu?", "deva": "निनक्कु ऎन्ता वेण्डतु?", "en": "What would you like?", "hi": "तुम्हें क्या चाहिए?", "emoji": "🎁"}, {"ml": "ഇന്ന് നല്ല രസമായിരുന്നു", "tr": "innu nalla rasamaayirunnu", "deva": "इन्नु नल्ल रसमायिरुन्नु", "en": "Today was so much fun", "hi": "आज बहुत मज़ा आया", "emoji": "🥰"}], "talk": {"cast": {"a": {"emoji": "👩", "name": {"en": "Your girlfriend", "hi": "आपकी गर्लफ्रेंड"}}}, "scene": {"en": "It's Saturday. You want to plan something.", "hi": "शनिवार है। आप कुछ प्लान करना चाहते हैं।"}, "lines": [{"who": "you", "ml": "നമുക്ക് പുറത്ത് പോകാം", "tr": "namukku purathu pokaam", "deva": "नमुक्कु पुरत्तु पोकाम्", "en": "Let's go out", "hi": "चलो बाहर चलते हैं"}, {"who": "a", "ml": "എവിടെ?", "tr": "evide?", "deva": "ऎविडॆ?", "en": "Where?", "hi": "कहाँ?"}, {"who": "you", "ml": "ബീച്ചിൽ പോകാം", "tr": "beachil pokaam", "deva": "बीच्चिल् पोकाम्", "en": "Let's go to the beach", "hi": "बीच चलते हैं"}, {"who": "a", "ml": "കൊള്ളാം! എത്ര മണിക്ക്?", "tr": "kollaam! ethra manikku?", "deva": "कॊळ्ळाम्! ऎत्र मणिक्कु?", "en": "Nice! At what time?", "hi": "बढ़िया! कितने बजे?"}, {"who": "you", "ml": "ആറ് മണിക്ക് ഞാൻ നിന്നെ പിക്ക് ചെയ്യാം", "tr": "aaru manikku njaan ninne pick cheyyaam", "deva": "आरु मणिक्कु ञान् निन्नॆ पिक्क् चॆय्याम्", "en": "I'll pick you up at six", "hi": "छह बजे मैं तुम्हें लेने आऊँगा"}, {"who": "a", "ml": "ശരി, ഞാൻ റെഡി ആയിരിക്കും", "tr": "shari, njaan ready aayirikkum", "deva": "शरि, ञान् रॆडि आयिरिक्कुम्", "en": "OK, I'll be ready", "hi": "ठीक है, मैं तैयार रहूँगी"}], "quiz": [{"q": {"en": "Where are you going?", "hi": "आप कहाँ जा रहे हैं?"}, "opts": [{"en": "The beach", "hi": "बीच"}, {"en": "A movie", "hi": "फ़िल्म"}, {"en": "A restaurant", "hi": "रेस्टोरेंट"}], "a": 0}, {"q": {"en": "What time will you pick her up?", "hi": "आप उसे कितने बजे लेने जाएँगे?"}, "opts": [{"en": "Six", "hi": "छह बजे"}, {"en": "Five", "hi": "पाँच बजे"}, {"en": "Eight", "hi": "आठ बजे"}], "a": 0}]}}, {"id": "help", "icon": "🆘", "title": {"en": "Yes, no & help", "hi": "हाँ, ना और मदद"}, "tip": {"en": "\"alla\" means \"it is not that\". \"illa\" means \"there is none\" or \"I did not\".", "hi": "\"अल्ल\" = वो नहीं है। \"इल्ल\" = है ही नहीं / नहीं किया।"}, "items": [{"ml": "അതെ", "tr": "athe", "deva": "अतॆ", "en": "Yes", "hi": "हाँ", "emoji": "✅"}, {"ml": "അല്ല", "tr": "alla", "deva": "अल्ल", "en": "No, it isn't", "hi": "नहीं, वो नहीं", "emoji": "❌"}, {"ml": "ഇല്ല", "tr": "illa", "deva": "इल्ल", "en": "No, there isn't", "hi": "नहीं (है ही नहीं)", "emoji": "🚫"}, {"ml": "ക്ഷമിക്കണം", "tr": "kshamikkanam", "deva": "क्षमिक्कणम्", "en": "Sorry / excuse me", "hi": "माफ़ कीजिए", "emoji": "🙇"}, {"ml": "മനസ്സിലായില്ല", "tr": "manassilaayilla", "deva": "मनस्सिलायिल्ल", "en": "I didn't understand", "hi": "समझ नहीं आया", "emoji": "🤔"}, {"ml": "ഒന്നുകൂടി പറയാമോ?", "tr": "onnukoodi parayaamo?", "deva": "ऒन्नुकूडि परयामो?", "en": "Can you say it again?", "hi": "एक बार फिर बोलेंगे?", "emoji": "🔁"}, {"ml": "പതുക്കെ പറയാമോ?", "tr": "pathukke parayaamo?", "deva": "पतुक्कॆ परयामो?", "en": "Can you speak slowly?", "hi": "धीरे बोलेंगे?", "emoji": "🐢"}, {"ml": "മലയാളം കുറച്ച് അറിയാം", "tr": "malayaalam kurachu ariyaam", "deva": "मलयाळम् कुरच्चु अरियाम्", "en": "I know a little Malayalam", "hi": "थोड़ी मलयालम आती है", "emoji": "🦜"}], "talk": {"cast": {"a": {"emoji": "👨", "name": {"en": "Uncle at the bus stop", "hi": "बस स्टॉप वाले अंकल"}}}, "scene": {"en": "An uncle at the bus stop starts chatting.", "hi": "बस स्टॉप पर एक अंकल बात करने लगते हैं।"}, "lines": [{"who": "a", "ml": "നിങ്ങൾ മലയാളി ആണോ?", "tr": "ningal malayaali aano?", "deva": "निङ्ङळ् मलयाळि आणो?", "en": "Are you a Malayali?", "hi": "आप मलयाली हो?"}, {"who": "you", "ml": "അല്ല. മലയാളം കുറച്ച് അറിയാം", "tr": "alla. malayaalam kurachu ariyaam", "deva": "अल्ल। मलयाळम् कुरच्चु अरियाम्", "en": "No. I know a little Malayalam", "hi": "नहीं। थोड़ी मलयालम आती है"}, {"who": "a", "ml": "ആഹാ, കൊള്ളാമല്ലോ! എവിടെ പോകുന്നു?", "tr": "aahaa, kollaamallo! evide pokunnu?", "deva": "आहा, कॊळ्ळामल्लो! ऎविडॆ पोकुन्नु?", "en": "Oh, nice! Where are you going?", "hi": "अरे वाह! कहाँ जा रहे हो?"}, {"who": "you", "ml": "ക്ഷമിക്കണം, മനസ്സിലായില്ല", "tr": "kshamikkanam, manassilaayilla", "deva": "क्षमिक्कणम्, मनस्सिलायिल्ल", "en": "Sorry, I didn't understand", "hi": "माफ़ कीजिए, समझ नहीं आया"}, {"who": "a", "ml": "എവിടെ... പോകുന്നു?", "tr": "evide... pokunnu?", "deva": "ऎविडॆ... पोकुन्नु?", "en": "Where... are you going?", "hi": "कहाँ... जा रहे हो?"}, {"who": "you", "ml": "പതുക്കെ പറയാമോ?", "tr": "pathukke parayaamo?", "deva": "पतुक्कॆ परयामो?", "en": "Can you speak slowly?", "hi": "धीरे बोलेंगे?"}], "quiz": [{"q": {"en": "Are you a Malayali in this chat?", "hi": "इस बातचीत में क्या आप मलयाली हैं?"}, "opts": [{"en": "No, but I know a little", "hi": "नहीं, पर थोड़ी आती है"}, {"en": "Yes", "hi": "हाँ"}, {"en": "I don't know", "hi": "पता नहीं"}], "a": 0}, {"q": {"en": "What did the uncle want to know next?", "hi": "अंकल ने फिर क्या पूछा?"}, "opts": [{"en": "Where you are going", "hi": "आप कहाँ जा रहे हो"}, {"en": "Your name", "hi": "आपका नाम"}, {"en": "The time", "hi": "समय"}], "a": 0}]}}, {"id": "me", "icon": "🙋", "title": {"en": "All about me", "hi": "मेरे बारे में"}, "tip": {"en": "\"ente\" = my, \"ningalude\" = your. The \"nt\" in ente sounds like the \"nd\" in \"ending\".", "hi": "\"ऎन्टॆ\" = मेरा, \"निङ्ङळुडॆ\" = आपका।"}, "items": [{"ml": "എന്റെ പേര് രാജീവ്", "tr": "ente peru Rajeev", "deva": "ऎन्टॆ पेरु राजीव्", "en": "My name is Rajeev", "hi": "मेरा नाम राजीव है", "emoji": "🪪"}, {"ml": "നിങ്ങളുടെ പേര് എന്താ?", "tr": "ningalude peru enthaa?", "deva": "निङ्ङळुडॆ पेरु ऎन्ता?", "en": "What's your name?", "hi": "आपका नाम क्या है?", "emoji": "❓"}, {"ml": "ഞാൻ ഡൽഹിയിൽ നിന്നാണ്", "tr": "njaan Delhiyil ninnaanu", "deva": "ञान् डल्हियिल् निन्नाणु", "en": "I'm from Delhi", "hi": "मैं दिल्ली से हूँ", "emoji": "🏙️"}, {"ml": "നാട് എവിടെയാ?", "tr": "naadu evideyaa?", "deva": "नाडु ऎविडॆया?", "en": "Where is your hometown?", "hi": "आपका गाँव/शहर कहाँ है?", "emoji": "🏡"}, {"ml": "ഞാൻ ഇവിടെ ജോലി ചെയ്യുന്നു", "tr": "njaan ivide joli cheyyunnu", "deva": "ञान् इविडॆ जोलि चॆय्युन्नु", "en": "I work here", "hi": "मैं यहाँ काम करता हूँ", "emoji": "💼"}, {"ml": "എനിക്ക് മലയാളം പഠിക്കണം", "tr": "enikku malayaalam padikkanam", "deva": "ऎनिक्कु मलयाळम् पठिक्कणम्", "en": "I want to learn Malayalam", "hi": "मुझे मलयालम सीखनी है", "emoji": "📚"}, {"ml": "പരിചയപ്പെട്ടതിൽ സന്തോഷം", "tr": "parichayappettathil santhosham", "deva": "परिचयप्पॆट्टतिल् सन्तोषम्", "en": "Nice to meet you", "hi": "आपसे मिलकर खुशी हुई", "emoji": "🤝"}, {"ml": "എനിക്കും സന്തോഷം", "tr": "enikkum santhosham", "deva": "ऎनिक्कुम् सन्तोषम्", "en": "Me too (happy too)", "hi": "मुझे भी खुशी हुई", "emoji": "😊"}], "talk": {"cast": {"a": {"emoji": "👩‍💼", "name": {"en": "Anu, a new colleague", "hi": "अनु, नई सहकर्मी"}}}, "scene": {"en": "First day at work. Anu comes to say hi.", "hi": "ऑफ़िस का पहला दिन। अनु मिलने आती है।"}, "lines": [{"who": "a", "ml": "ഹായ്, എന്റെ പേര് അനു. നിങ്ങളുടെ പേര് എന്താ?", "tr": "haay, ente peru Anu. ningalude peru enthaa?", "deva": "हाय्, ऎन्टॆ पेरु अनु। निङ्ङळुडॆ पेरु ऎन्ता?", "en": "Hi, I'm Anu. What's your name?", "hi": "हाय, मेरा नाम अनु है। आपका नाम?"}, {"who": "you", "ml": "എന്റെ പേര് രാജീവ്", "tr": "ente peru Rajeev", "deva": "ऎन्टॆ पेरु राजीव्", "en": "My name is Rajeev", "hi": "मेरा नाम राजीव है"}, {"who": "a", "ml": "നാട് എവിടെയാ?", "tr": "naadu evideyaa?", "deva": "नाडु ऎविडॆया?", "en": "Where are you from?", "hi": "कहाँ से हो?"}, {"who": "you", "ml": "ഞാൻ ഡൽഹിയിൽ നിന്നാണ്", "tr": "njaan Delhiyil ninnaanu", "deva": "ञान् डल्हियिल् निन्नाणु", "en": "I'm from Delhi", "hi": "मैं दिल्ली से हूँ"}, {"who": "a", "ml": "പരിചയപ്പെട്ടതിൽ സന്തോഷം!", "tr": "parichayappettathil santhosham!", "deva": "परिचयप्पॆट्टतिल् सन्तोषम्!", "en": "Nice to meet you!", "hi": "मिलकर खुशी हुई!"}, {"who": "you", "ml": "എനിക്കും സന്തോഷം", "tr": "enikkum santhosham", "deva": "ऎनिक्कुम् सन्तोषम्", "en": "Me too", "hi": "मुझे भी"}], "quiz": [{"q": {"en": "What is the colleague's name?", "hi": "सहकर्मी का नाम क्या है?"}, "opts": [{"en": "Anu", "hi": "अनु"}, {"en": "Asha", "hi": "आशा"}, {"en": "Amma", "hi": "अम्मा"}], "a": 0}, {"q": {"en": "Where did you say you are from?", "hi": "आपने कहाँ से बताया?"}, "opts": [{"en": "Delhi", "hi": "दिल्ली"}, {"en": "Kochi", "hi": "कोच्चि"}, {"en": "Mumbai", "hi": "मुंबई"}], "a": 0}]}}, {"id": "money", "icon": "💰", "title": {"en": "Numbers & money", "hi": "गिनती और पैसे"}, "tip": {"en": "\"ethra?\" (how much?) is the most useful word in any shop.", "hi": "\"ऎत्र?\" (कितना?) हर दुकान का सबसे काम का शब्द है।"}, "items": [{"ml": "ഒന്ന്", "tr": "onnu", "deva": "ऒन्नु", "en": "One (1)", "hi": "एक (1)", "emoji": "1️⃣"}, {"ml": "രണ്ട്", "tr": "randu", "deva": "रण्डु", "en": "Two (2)", "hi": "दो (2)", "emoji": "2️⃣"}, {"ml": "മൂന്ന്", "tr": "moonnu", "deva": "मून्नु", "en": "Three (3)", "hi": "तीन (3)", "emoji": "3️⃣"}, {"ml": "അഞ്ച്", "tr": "anchu", "deva": "अञ्चु", "en": "Five (5)", "hi": "पाँच (5)", "emoji": "5️⃣"}, {"ml": "പത്ത്", "tr": "pathu", "deva": "पत्तु", "en": "Ten (10)", "hi": "दस (10)", "emoji": "🔟"}, {"ml": "അമ്പത്", "tr": "ampathu", "deva": "अम्पतु", "en": "Fifty (50)", "hi": "पचास (50)", "emoji": "5️⃣0️⃣"}, {"ml": "നൂറ്", "tr": "nooru", "deva": "नूरु", "en": "Hundred (100)", "hi": "सौ (100)", "emoji": "💯"}, {"ml": "എത്ര രൂപ?", "tr": "ethra roopa?", "deva": "ऎत्र रूपा?", "en": "How many rupees?", "hi": "कितने रुपये?", "emoji": "💵"}], "talk": {"cast": {"a": {"emoji": "🧑‍🌾", "name": {"en": "Banana seller", "hi": "केले वाला"}}}, "scene": {"en": "A roadside stall full of bananas.", "hi": "सड़क किनारे केलों की दुकान।"}, "lines": [{"who": "a", "ml": "പഴം വേണോ?", "tr": "pazham veno?", "deva": "पऴम् वेणो?", "en": "Want bananas?", "hi": "केले चाहिए?"}, {"who": "you", "ml": "വേണം. എത്ര രൂപ?", "tr": "venam. ethra roopa?", "deva": "वेणम्। ऎत्र रूपा?", "en": "Yes. How many rupees?", "hi": "हाँ, चाहिए। कितने रुपये?"}, {"who": "a", "ml": "ഒരു കിലോ അമ്പത് രൂപ", "tr": "oru kilo ampathu roopa", "deva": "ऒरु किलो अम्पतु रूपा", "en": "Fifty rupees a kilo", "hi": "एक किलो पचास रुपये"}, {"who": "you", "ml": "രണ്ട് കിലോ തരൂ", "tr": "randu kilo tharoo", "deva": "रण्डु किलो तरू", "en": "Give me two kilos", "hi": "दो किलो दीजिए"}, {"who": "a", "ml": "നൂറ് രൂപ", "tr": "nooru roopa", "deva": "नूरु रूपा", "en": "A hundred rupees", "hi": "सौ रुपये"}, {"who": "you", "ml": "ശരി, നന്ദി", "tr": "shari, nanni", "deva": "शरि, नन्नि", "en": "OK, thanks", "hi": "ठीक है, धन्यवाद"}], "quiz": [{"q": {"en": "How much is one kilo?", "hi": "एक किलो कितने का है?"}, "opts": [{"en": "50 rupees", "hi": "50 रुपये"}, {"en": "20 rupees", "hi": "20 रुपये"}, {"en": "100 rupees", "hi": "100 रुपये"}], "a": 0}, {"q": {"en": "How many kilos did you buy?", "hi": "आपने कितने किलो लिए?"}, "opts": [{"en": "Two", "hi": "दो"}, {"en": "One", "hi": "एक"}, {"en": "Five", "hi": "पाँच"}], "a": 0}]}}, {"id": "chaaya", "icon": "☕", "title": {"en": "Tea shop", "hi": "चाय की दुकान"}, "tip": {"en": "Call any man \"chettaa\" (brother) and any woman \"chechee\" (sister). It is like \"bhaiya\" and \"didi\".", "hi": "किसी भी आदमी को \"चेट्टा\" और औरत को \"चेच्ची\" कहें, जैसे भैया और दीदी।"}, "items": [{"ml": "ചേട്ടാ, ഒരു ചായ", "tr": "chettaa, oru chaaya", "deva": "चेट्टा, ऒरु चाया", "en": "Brother, one tea please", "hi": "भैया, एक चाय", "emoji": "☕"}, {"ml": "ഒരു കാപ്പി", "tr": "oru kaappi", "deva": "ऒरु काप्पि", "en": "One coffee", "hi": "एक कॉफ़ी", "emoji": "🥤"}, {"ml": "പഞ്ചസാര വേണ്ട", "tr": "panchasaara venda", "deva": "पञ्चसार वेण्ड", "en": "No sugar", "hi": "चीनी नहीं चाहिए", "emoji": "🚫", "note": {"en": "venam = I want, venda = I don't want.", "hi": "वेणम् = चाहिए, वेण्ड = नहीं चाहिए।"}}, {"ml": "കഴിക്കാൻ എന്താ ഉള്ളത്?", "tr": "kazhikkaan enthaa ullathu?", "deva": "कऴिक्कान् ऎन्ता उळ्ळतु?", "en": "What is there to eat?", "hi": "खाने को क्या है?", "emoji": "🍽️", "note": {"en": "\"zh\" is a soft curled sound, between r and l. Curl your tongue back.", "hi": "\"ऴ\" र और ल के बीच की आवाज़ है। जीभ पीछे मोड़ें।"}}, {"ml": "പരിപ്പുവട ഉണ്ടോ?", "tr": "parippuvada undo?", "deva": "परिप्पुवड उण्डो?", "en": "Do you have parippu vada?", "hi": "परिप्पु वड़ा है?", "emoji": "🧆"}, {"ml": "ഒരു ഗ്ലാസ് വെള്ളം", "tr": "oru glass vellam", "deva": "ऒरु ग्लास् वॆळ्ळम्", "en": "A glass of water", "hi": "एक गिलास पानी", "emoji": "💧"}, {"ml": "എത്ര ആയി?", "tr": "ethra aayi?", "deva": "ऎत्र आयि?", "en": "How much is it?", "hi": "कितना हुआ?", "emoji": "🧾"}, {"ml": "നല്ല ചായ!", "tr": "nalla chaaya!", "deva": "नल्ल चाया!", "en": "Great tea!", "hi": "बढ़िया चाय!", "emoji": "😋"}], "talk": {"cast": {"a": {"emoji": "🧔", "name": {"en": "Chettan at the tea shop", "hi": "चाय वाले चेट्टन"}}}, "scene": {"en": "Evening at the tea shop. It smells of hot vada.", "hi": "शाम की चाय की दुकान, गरम वड़े की खुशबू।"}, "lines": [{"who": "a", "ml": "എന്താ വേണ്ടത്?", "tr": "enthaa vendathu?", "deva": "ऎन्ता वेण्डतु?", "en": "What would you like?", "hi": "क्या चाहिए?"}, {"who": "you", "ml": "ചേട്ടാ, ഒരു ചായ. പഞ്ചസാര വേണ്ട", "tr": "chettaa, oru chaaya. panchasaara venda", "deva": "चेट्टा, ऒरु चाया। पञ्चसार वेण्ड", "en": "One tea please. No sugar", "hi": "भैया, एक चाय। चीनी नहीं"}, {"who": "a", "ml": "ശരി. കഴിക്കാൻ എന്തെങ്കിലും?", "tr": "shari. kazhikkaan enthenkilum?", "deva": "शरि। कऴिक्कान् ऎन्तॆङ्किलुम्?", "en": "OK. Anything to eat?", "hi": "ठीक है। खाने को कुछ?"}, {"who": "you", "ml": "പരിപ്പുവട ഉണ്ടോ?", "tr": "parippuvada undo?", "deva": "परिप्पुवड उण्डो?", "en": "Do you have parippu vada?", "hi": "परिप्पु वड़ा है?"}, {"who": "a", "ml": "ഉണ്ട്, നല്ല ചൂടുള്ളതാ!", "tr": "undu, nalla choodullathaa!", "deva": "उण्डु, नल्ल चूडुळ्ळता!", "en": "Yes, nice and hot!", "hi": "है, एकदम गरम!"}, {"who": "you", "ml": "എത്ര ആയി?", "tr": "ethra aayi?", "deva": "ऎत्र आयि?", "en": "How much is it?", "hi": "कितना हुआ?"}, {"who": "a", "ml": "മുപ്പത് രൂപ", "tr": "muppathu roopa", "deva": "मुप्पतु रूपा", "en": "Thirty rupees", "hi": "तीस रुपये"}], "quiz": [{"q": {"en": "How did you want your tea?", "hi": "आपको चाय कैसी चाहिए थी?"}, "opts": [{"en": "Without sugar", "hi": "बिना चीनी"}, {"en": "With extra milk", "hi": "ज़्यादा दूध"}, {"en": "Very strong", "hi": "कड़क"}], "a": 0}, {"q": {"en": "How much was the bill?", "hi": "बिल कितना हुआ?"}, "opts": [{"en": "30 rupees", "hi": "30 रुपये"}, {"en": "50 rupees", "hi": "50 रुपये"}, {"en": "100 rupees", "hi": "100 रुपये"}], "a": 0}]}}, {"id": "auto", "icon": "🛺", "title": {"en": "Auto rickshaw", "hi": "ऑटो रिक्शा"}, "tip": {"en": "Ask \"ethra aakum?\" before you get in, or ask for the meter.", "hi": "बैठने से पहले \"ऎत्र आकुम्?\" पूछें या मीटर माँगें।"}, "items": [{"ml": "ഓട്ടോ, വരുമോ?", "tr": "otto, varumo?", "deva": "ओट्टो, वरुमो?", "en": "Auto, will you come?", "hi": "ऑटो, चलोगे?", "emoji": "🛺"}, {"ml": "റെയിൽവേ സ്റ്റേഷനിൽ പോകണം", "tr": "railway stationil pokanam", "deva": "रॆयिल्वे स्टेशनिल् पोकणम्", "en": "I need to go to the railway station", "hi": "रेलवे स्टेशन जाना है", "emoji": "🚉"}, {"ml": "എത്ര ആകും?", "tr": "ethra aakum?", "deva": "ऎत्र आकुम्?", "en": "How much will it be?", "hi": "कितना लगेगा?", "emoji": "💸"}, {"ml": "മീറ്റർ ഇടാമോ?", "tr": "meeter idaamo?", "deva": "मीटर् इडामो?", "en": "Can you put the meter on?", "hi": "मीटर लगाएँगे?", "emoji": "⏱️"}, {"ml": "നേരെ പോകൂ", "tr": "nere pokoo", "deva": "नेरॆ पोकू", "en": "Go straight", "hi": "सीधे चलिए", "emoji": "⬆️"}, {"ml": "വലത്തോട്ട്", "tr": "valathottu", "deva": "वलत्तोट्टु", "en": "To the right", "hi": "दाएँ", "emoji": "➡️"}, {"ml": "ഇടത്തോട്ട്", "tr": "idathottu", "deva": "इडत्तोट्टु", "en": "To the left", "hi": "बाएँ", "emoji": "⬅️"}, {"ml": "ഇവിടെ നിർത്തൂ", "tr": "ivide nirthoo", "deva": "इविडॆ निर्त्तू", "en": "Stop here", "hi": "यहाँ रोकिए", "emoji": "🛑"}], "talk": {"cast": {"a": {"emoji": "🧑", "name": {"en": "Auto chettan", "hi": "ऑटो वाले चेट्टन"}}}, "scene": {"en": "You have a train to catch.", "hi": "आपको ट्रेन पकड़नी है।"}, "lines": [{"who": "you", "ml": "ഓട്ടോ, വരുമോ?", "tr": "otto, varumo?", "deva": "ओट्टो, वरुमो?", "en": "Auto, will you come?", "hi": "ऑटो, चलोगे?"}, {"who": "a", "ml": "എവിടെ പോകണം?", "tr": "evide pokanam?", "deva": "ऎविडॆ पोकणम्?", "en": "Where do you want to go?", "hi": "कहाँ जाना है?"}, {"who": "you", "ml": "റെയിൽവേ സ്റ്റേഷനിൽ പോകണം", "tr": "railway stationil pokanam", "deva": "रॆयिल्वे स्टेशनिल् पोकणम्", "en": "I need to go to the railway station", "hi": "रेलवे स्टेशन जाना है"}, {"who": "a", "ml": "നൂറ്റമ്പത് രൂപ", "tr": "noottampathu roopa", "deva": "नूट्टम्पतु रूपा", "en": "A hundred and fifty rupees", "hi": "डेढ़ सौ रुपये"}, {"who": "you", "ml": "മീറ്റർ ഇടാമോ?", "tr": "meeter idaamo?", "deva": "मीटर् इडामो?", "en": "Can you put the meter on?", "hi": "मीटर लगाएँगे?"}, {"who": "a", "ml": "ശരി, കയറിക്കോ", "tr": "shari, kayarikko", "deva": "शरि, कयरिक्को", "en": "OK, get in", "hi": "ठीक है, बैठ जाओ"}], "quiz": [{"q": {"en": "Where are you going?", "hi": "आप कहाँ जा रहे हैं?"}, "opts": [{"en": "Railway station", "hi": "रेलवे स्टेशन"}, {"en": "Market", "hi": "बाज़ार"}, {"en": "Airport", "hi": "एयरपोर्ट"}], "a": 0}, {"q": {"en": "What did the driver say at the end?", "hi": "आखिर में ड्राइवर ने क्या कहा?"}, "opts": [{"en": "OK, get in", "hi": "ठीक है, बैठो"}, {"en": "No, too far", "hi": "नहीं, बहुत दूर है"}, {"en": "Stop here", "hi": "यहाँ रोको"}], "a": 0}]}}, {"id": "shop", "icon": "🛍️", "title": {"en": "Shopping", "hi": "खरीदारी"}, "tip": {"en": "Bargaining is normal in markets. Smile and say \"kurachu kuraykkaamo?\"", "hi": "बाज़ार में मोल-भाव आम है। मुस्कुराकर कहें \"कुरच्चु कुरय्क्कामो?\""}, "items": [{"ml": "ഇതിന് എത്രയാ?", "tr": "ithinu ethrayaa?", "deva": "इतिनु ऎत्रया?", "en": "How much is this?", "hi": "इसका कितना है?", "emoji": "🏷️"}, {"ml": "വില കൂടുതലാണ്", "tr": "vila kooduthalaanu", "deva": "विल कूडुतलाणु", "en": "That is too expensive", "hi": "दाम ज़्यादा है", "emoji": "📈"}, {"ml": "കുറച്ച് കുറയ്ക്കാമോ?", "tr": "kurachu kuraykkaamo?", "deva": "कुरच्चु कुरय्क्कामो?", "en": "Can you lower it a bit?", "hi": "थोड़ा कम करेंगे?", "emoji": "🤝"}, {"ml": "ഇത് വേണം", "tr": "ithu venam", "deva": "इतु वेणम्", "en": "I want this", "hi": "यह चाहिए", "emoji": "👍"}, {"ml": "അത് വേണ്ട", "tr": "athu venda", "deva": "अतु वेण्ड", "en": "I don't want that", "hi": "वह नहीं चाहिए", "emoji": "👎"}, {"ml": "വേറെ നിറം ഉണ്ടോ?", "tr": "vere niram undo?", "deva": "वेरॆ निरम् उण्डो?", "en": "Is there another colour?", "hi": "दूसरा रंग है?", "emoji": "🎨"}, {"ml": "ഒരു കിലോ തക്കാളി", "tr": "oru kilo thakkaali", "deva": "ऒरु किलो तक्काळि", "en": "One kilo of tomatoes", "hi": "एक किलो टमाटर", "emoji": "🍅"}, {"ml": "ജിപേ ചെയ്യാമോ?", "tr": "GPay cheyyaamo?", "deva": "जीपे चॆय्यामो?", "en": "Can I pay by GPay?", "hi": "GPay कर सकते हैं?", "emoji": "📱"}], "talk": {"cast": {"a": {"emoji": "🧑‍💼", "name": {"en": "Shirt shop owner", "hi": "कपड़े की दुकान वाले"}}}, "scene": {"en": "You spot a nice shirt in a textile shop.", "hi": "कपड़े की दुकान में एक अच्छी शर्ट दिखी।"}, "lines": [{"who": "a", "ml": "വരൂ, വരൂ! എന്താ വേണ്ടത്?", "tr": "varoo, varoo! enthaa vendathu?", "deva": "वरू, वरू! ऎन्ता वेण्डतु?", "en": "Come in, come in! What do you need?", "hi": "आइए, आइए! क्या चाहिए?"}, {"who": "you", "ml": "ഇതിന് എത്രയാ?", "tr": "ithinu ethrayaa?", "deva": "इतिनु ऎत्रया?", "en": "How much is this?", "hi": "इसका कितना है?"}, {"who": "a", "ml": "എണ്ണൂറ് രൂപ", "tr": "ennooru roopa", "deva": "ऎण्णूरु रूपा", "en": "Eight hundred rupees", "hi": "आठ सौ रुपये"}, {"who": "you", "ml": "വില കൂടുതലാണ്. കുറച്ച് കുറയ്ക്കാമോ?", "tr": "vila kooduthalaanu. kurachu kuraykkaamo?", "deva": "विल कूडुतलाणु। कुरच्चु कुरय्क्कामो?", "en": "Too expensive. Can you lower it a bit?", "hi": "महँगा है। थोड़ा कम करेंगे?"}, {"who": "a", "ml": "ശരി, എഴുന്നൂറ്", "tr": "shari, ezhunnooru", "deva": "शरि, ऎऴुन्नूरु", "en": "OK, seven hundred", "hi": "ठीक है, सात सौ"}, {"who": "you", "ml": "വേറെ നിറം ഉണ്ടോ?", "tr": "vere niram undo?", "deva": "वेरॆ निरम् उण्डो?", "en": "Is there another colour?", "hi": "दूसरा रंग है?"}, {"who": "a", "ml": "ഉണ്ട്, നീല ഉണ്ട്", "tr": "undu, neela undu", "deva": "उण्डु, नील उण्डु", "en": "Yes, there is blue", "hi": "है, नीला है"}], "quiz": [{"q": {"en": "What was the final price?", "hi": "आखिरी दाम क्या था?"}, "opts": [{"en": "700 rupees", "hi": "700 रुपये"}, {"en": "800 rupees", "hi": "800 रुपये"}, {"en": "500 rupees", "hi": "500 रुपये"}], "a": 0}, {"q": {"en": "Which other colour do they have?", "hi": "और कौन-सा रंग है?"}, "opts": [{"en": "Blue", "hi": "नीला"}, {"en": "Red", "hi": "लाल"}, {"en": "Green", "hi": "हरा"}], "a": 0}]}}, {"id": "family", "icon": "👨‍👩‍👧", "title": {"en": "Family", "hi": "परिवार"}, "tip": {"en": "Elders call young people \"mone\" (son) or \"mole\" (daughter) with love.", "hi": "बड़े लोग प्यार से \"मोने\" (बेटा) या \"मोळे\" (बेटी) कहते हैं।"}, "items": [{"ml": "അമ്മ", "tr": "amma", "deva": "अम्म", "en": "Mother", "hi": "माँ", "emoji": "👩"}, {"ml": "അച്ഛൻ", "tr": "achan", "deva": "अच्छन्", "en": "Father", "hi": "पिता / पापा", "emoji": "👨"}, {"ml": "ചേട്ടൻ", "tr": "chettan", "deva": "चेट्टन्", "en": "Elder brother", "hi": "बड़ा भाई", "emoji": "🧑"}, {"ml": "ചേച്ചി", "tr": "chechi", "deva": "चेच्चि", "en": "Elder sister", "hi": "बड़ी बहन (दीदी)", "emoji": "👩‍🦱"}, {"ml": "അനിയൻ", "tr": "aniyan", "deva": "अनियन्", "en": "Younger brother", "hi": "छोटा भाई", "emoji": "👦"}, {"ml": "അനിയത്തി", "tr": "aniyathi", "deva": "अनियत्ति", "en": "Younger sister", "hi": "छोटी बहन", "emoji": "👧"}, {"ml": "വീട്ടിൽ ആരൊക്കെ ഉണ്ട്?", "tr": "veettil aarokke undu?", "deva": "वीट्टिल् आरॊक्कॆ उण्डु?", "en": "Who all are at home?", "hi": "घर में कौन-कौन है?", "emoji": "🏠"}, {"ml": "ഇത് എന്റെ അമ്മയാണ്", "tr": "ithu ente ammayaanu", "deva": "इतु ऎन्टॆ अम्मयाणु", "en": "This is my mother", "hi": "ये मेरी माँ हैं", "emoji": "👩‍👦"}], "talk": {"cast": {"a": {"emoji": "👵", "name": {"en": "Friendly auntie", "hi": "प्यारी आंटी"}}}, "scene": {"en": "An auntie at a wedding wants to know about your family.", "hi": "शादी में एक आंटी आपके परिवार के बारे में पूछती हैं।"}, "lines": [{"who": "a", "ml": "മോനേ, വീട്ടിൽ ആരൊക്കെ ഉണ്ട്?", "tr": "mone, veettil aarokke undu?", "deva": "मोने, वीट्टिल् आरॊक्कॆ उण्डु?", "en": "Dear, who all are at home?", "hi": "बेटा, घर में कौन-कौन है?"}, {"who": "you", "ml": "അമ്മ, അച്ഛൻ, ഒരു അനിയത്തി", "tr": "amma, achan, oru aniyathi", "deva": "अम्म, अच्छन्, ऒरु अनियत्ति", "en": "Mother, father, one younger sister", "hi": "माँ, पापा, एक छोटी बहन"}, {"who": "a", "ml": "ചേട്ടൻ ഇല്ലേ?", "tr": "chettan ille?", "deva": "चेट्टन् इल्ले?", "en": "No elder brother?", "hi": "बड़ा भाई नहीं है?"}, {"who": "you", "ml": "ഇല്ല", "tr": "illa", "deva": "इल्ल", "en": "No", "hi": "नहीं"}, {"who": "a", "ml": "അനിയത്തി എന്ത് ചെയ്യുന്നു?", "tr": "aniyathi enthu cheyyunnu?", "deva": "अनियत्ति ऎन्तु चॆय्युन्नु?", "en": "What does your sister do?", "hi": "बहन क्या करती है?"}, {"who": "you", "ml": "അവൾ പഠിക്കുന്നു", "tr": "aval padikkunnu", "deva": "अवळ् पठिक्कुन्नु", "en": "She studies", "hi": "वह पढ़ती है"}], "quiz": [{"q": {"en": "Who is NOT in your family?", "hi": "आपके परिवार में कौन नहीं है?"}, "opts": [{"en": "An elder brother", "hi": "बड़ा भाई"}, {"en": "A younger sister", "hi": "छोटी बहन"}, {"en": "Mother", "hi": "माँ"}], "a": 0}, {"q": {"en": "What does your sister do?", "hi": "आपकी बहन क्या करती है?"}, "opts": [{"en": "She studies", "hi": "पढ़ती है"}, {"en": "She works", "hi": "काम करती है"}, {"en": "She cooks", "hi": "खाना बनाती है"}], "a": 0}]}}, {"id": "food", "icon": "🍛", "title": {"en": "At the table", "hi": "खाने की मेज़ पर"}, "tip": {"en": "\"oonu kazhicho?\" (did you eat?) is asked as a warm hello in Kerala.", "hi": "केरल में \"ऊणु कऴिच्चो?\" (खाना खाया?) प्यार भरा हालचाल है।"}, "items": [{"ml": "ഊണ് കഴിച്ചോ?", "tr": "oonu kazhicho?", "deva": "ऊणु कऴिच्चो?", "en": "Have you had lunch?", "hi": "खाना खाया?", "emoji": "🍛"}, {"ml": "എനിക്ക് വിശക്കുന്നു", "tr": "enikku vishakkunnu", "deva": "ऎनिक्कु विशक्कुन्नु", "en": "I'm hungry", "hi": "मुझे भूख लगी है", "emoji": "🤤"}, {"ml": "ചോറ്", "tr": "choru", "deva": "चोरु", "en": "Cooked rice", "hi": "चावल (भात)", "emoji": "🍚"}, {"ml": "മീൻ കറി", "tr": "meen kari", "deva": "मीन् करि", "en": "Fish curry", "hi": "मछली करी", "emoji": "🐟"}, {"ml": "എരിവ് കുറച്ച് മതി", "tr": "erivu kurachu mathi", "deva": "ऎरिवु कुरच्चु मति", "en": "Not too spicy, please", "hi": "थोड़ा कम तीखा", "emoji": "🌶️"}, {"ml": "നല്ല രുചി!", "tr": "nalla ruchi!", "deva": "नल्ल रुचि!", "en": "Very tasty!", "hi": "बहुत स्वादिष्ट!", "emoji": "😋"}, {"ml": "കുറച്ചുകൂടി തരാമോ?", "tr": "kurachukoodi tharaamo?", "deva": "कुरच्चुकूडि तरामो?", "en": "Can I have a bit more?", "hi": "थोड़ा और देंगे?", "emoji": "➕"}, {"ml": "മതി, വയറ് നിറഞ്ഞു", "tr": "mathi, vayaru niranju", "deva": "मति, वयरु निरञ्ञु", "en": "Enough, I'm full", "hi": "बस, पेट भर गया", "emoji": "🙅"}], "talk": {"cast": {"a": {"emoji": "👩", "name": {"en": "Your friend's amma", "hi": "दोस्त की अम्मा"}}}, "scene": {"en": "Lunch at your friend's home.", "hi": "दोस्त के घर दोपहर का खाना।"}, "lines": [{"who": "a", "ml": "ഊണ് കഴിച്ചോ?", "tr": "oonu kazhicho?", "deva": "ऊणु कऴिच्चो?", "en": "Have you had lunch?", "hi": "खाना खाया?"}, {"who": "you", "ml": "ഇല്ല. എനിക്ക് വിശക്കുന്നു", "tr": "illa. enikku vishakkunnu", "deva": "इल्ल। ऎनिक्कु विशक्कुन्नु", "en": "No. I'm hungry", "hi": "नहीं। भूख लगी है"}, {"who": "a", "ml": "ഇരിക്ക്, ചോറും മീൻ കറിയും ഉണ്ട്", "tr": "irikku, chorum meen kariyum undu", "deva": "इरिक्कु, चोरुम् मीन् करियुम् उण्डु", "en": "Sit, there's rice and fish curry", "hi": "बैठो, चावल और मछली करी है"}, {"who": "you", "ml": "എരിവ് കുറച്ച് മതി", "tr": "erivu kurachu mathi", "deva": "ऎरिवु कुरच्चु मति", "en": "Not too spicy, please", "hi": "थोड़ा कम तीखा"}, {"who": "a", "ml": "എങ്ങനെ ഉണ്ട്?", "tr": "engane undu?", "deva": "ऎङ्ङनॆ उण्डु?", "en": "How is it?", "hi": "कैसा है?"}, {"who": "you", "ml": "നല്ല രുചി!", "tr": "nalla ruchi!", "deva": "नल्ल रुचि!", "en": "Very tasty!", "hi": "बहुत स्वादिष्ट!"}], "quiz": [{"q": {"en": "What's for lunch?", "hi": "खाने में क्या है?"}, "opts": [{"en": "Rice and fish curry", "hi": "चावल और मछली करी"}, {"en": "Chapati and dal", "hi": "रोटी और दाल"}, {"en": "Dosa", "hi": "डोसा"}], "a": 0}, {"q": {"en": "What did you ask for?", "hi": "आपने क्या माँगा?"}, "opts": [{"en": "Less spicy", "hi": "कम तीखा"}, {"en": "More salt", "hi": "ज़्यादा नमक"}, {"en": "No rice", "hi": "चावल नहीं"}], "a": 0}]}}, {"id": "chat", "icon": "😄", "title": {"en": "Feelings & weather", "hi": "मूड और मौसम"}, "tip": {"en": "\"adipoli\" means awesome. Use it often and people will grin!", "hi": "\"अडिपॊळि\" = ज़बरदस्त। इसे बोलिए, सब मुस्कुराएँगे!"}, "items": [{"ml": "എനിക്ക് സന്തോഷമായി", "tr": "enikku santhoshamaayi", "deva": "ऎनिक्कु सन्तोषमायि", "en": "I'm happy", "hi": "मैं खुश हूँ", "emoji": "😄"}, {"ml": "എനിക്ക് ക്ഷീണമുണ്ട്", "tr": "enikku ksheenamundu", "deva": "ऎनिक्कु क्षीणमुण्डु", "en": "I'm tired", "hi": "मैं थका हुआ हूँ", "emoji": "😴"}, {"ml": "ഇന്ന് നല്ല ചൂടാണ്", "tr": "innu nalla choodaanu", "deva": "इन्नु नल्ल चूडाणु", "en": "It's very hot today", "hi": "आज बहुत गर्मी है", "emoji": "🥵"}, {"ml": "മഴ വരുന്നുണ്ട്", "tr": "mazha varunnundu", "deva": "मऴ वरुन्नुण्डु", "en": "Rain is coming", "hi": "बारिश आ रही है", "emoji": "🌧️"}, {"ml": "അടിപൊളി!", "tr": "adipoli!", "deva": "अडिपॊळि!", "en": "Awesome!", "hi": "ज़बरदस्त!", "emoji": "🤩"}, {"ml": "കുഴപ്പമില്ല", "tr": "kuzhappamilla", "deva": "कुऴप्पमिल्ल", "en": "No problem / it's OK", "hi": "कोई बात नहीं", "emoji": "👌"}, {"ml": "നാളെ കാണാമോ?", "tr": "naale kaanaamo?", "deva": "नाळॆ काणामो?", "en": "Can we meet tomorrow?", "hi": "कल मिलें?", "emoji": "📅"}, {"ml": "എപ്പോൾ?", "tr": "eppol?", "deva": "ऎप्पोळ्?", "en": "When?", "hi": "कब?", "emoji": "⏰"}], "talk": {"cast": {"a": {"emoji": "🧑", "name": {"en": "Your friend Vishnu", "hi": "दोस्त विष्णु"}}}, "scene": {"en": "A hot afternoon. Dark clouds are rolling in.", "hi": "गर्म दोपहर, काले बादल आ रहे हैं।"}, "lines": [{"who": "a", "ml": "എന്താ, ക്ഷീണമുണ്ടോ?", "tr": "enthaa, ksheenamundo?", "deva": "ऎन्ता, क्षीणमुण्डो?", "en": "What, are you tired?", "hi": "क्या हुआ, थके हो?"}, {"who": "you", "ml": "അതെ, ഇന്ന് നല്ല ചൂടാണ്", "tr": "athe, innu nalla choodaanu", "deva": "अतॆ, इन्नु नल्ल चूडाणु", "en": "Yes, it's very hot today", "hi": "हाँ, आज बहुत गर्मी है"}, {"who": "a", "ml": "നോക്ക്, മഴ വരുന്നുണ്ട്!", "tr": "nokku, mazha varunnundu!", "deva": "नोक्कु, मऴ वरुन्नुण्डु!", "en": "Look, rain is coming!", "hi": "देखो, बारिश आ रही है!"}, {"who": "you", "ml": "അടിപൊളി!", "tr": "adipoli!", "deva": "अडिपॊळि!", "en": "Awesome!", "hi": "ज़बरदस्त!"}, {"who": "a", "ml": "നാളെ കാണാമോ?", "tr": "naale kaanaamo?", "deva": "नाळॆ काणामो?", "en": "Can we meet tomorrow?", "hi": "कल मिलें?"}, {"who": "you", "ml": "കുഴപ്പമില്ല. എപ്പോൾ?", "tr": "kuzhappamilla. eppol?", "deva": "कुऴप्पमिल्ल। ऎप्पोळ्?", "en": "Sure. When?", "hi": "ठीक है। कब?"}, {"who": "a", "ml": "വൈകുന്നേരം അഞ്ച് മണിക്ക്", "tr": "vaikunneram anchu manikku", "deva": "वैकुन्नेरम् अञ्चु मणिक्कु", "en": "At five in the evening", "hi": "शाम पाँच बजे"}], "quiz": [{"q": {"en": "Why were you tired?", "hi": "आप क्यों थके थे?"}, "opts": [{"en": "It was very hot", "hi": "बहुत गर्मी थी"}, {"en": "Too much work", "hi": "बहुत काम था"}, {"en": "No sleep", "hi": "नींद नहीं हुई"}], "a": 0}, {"q": {"en": "When will you meet?", "hi": "कब मिलेंगे?"}, "opts": [{"en": "Tomorrow, 5 in the evening", "hi": "कल शाम 5 बजे"}, {"en": "Today, 10 in the morning", "hi": "आज सुबह 10 बजे"}, {"en": "Next week", "hi": "अगले हफ़्ते"}], "a": 0}]}}]};</script>
+<script>/* Kili Malayalam v2: speak and understand. Hear it, say it, chat. No script needed. */
+(function(){
+const C = window.CONTENT;
+const UNITS = C.units;
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const app = $('#app');
+const NATIVE = window.KiliNative || null;
+
+/* ---------- lessons: each unit = 2 learn rounds + 1 conversation ---------- */
+const LESSONS = [];
+UNITS.forEach((u, ui) => {
+  const half = Math.ceil(u.items.length / 2);
+  const its = u.items.map((it, i) => Object.assign({}, it, {_u:u.id, _k:u.id+':'+i}));
+  u._items = its;
+  LESSONS.push({id:u.id+'-1', u, ui, kind:'learn', items:its.slice(0, half), icon:'🎧'});
+  LESSONS.push({id:u.id+'-2', u, ui, kind:'learn', items:its.slice(half), icon:'🗣️'});
+  LESSONS.push({id:u.id+'-talk', u, ui, kind:'talk', items:its, icon:'💬'});
+});
+const ALL_YOU = UNITS.flatMap(u => u.talk.lines.filter(l => l.who === 'you').map(l => Object.assign({}, l, {_u:u.id})));
+
+/* ---------- state ---------- */
+const KEY = 'kili.speak.v1';
+const DEF = {lang:null, read:null, showMl:false, goal:20, xp:0, streak:0, best:0, lastDay:null, days:{}, done:{}, sound:true, said:{}, stars:{}, blitzBest:0, quietUntil:0};
+let S = load();
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) return Object.assign({}, DEF, s); }catch(e){} return JSON.parse(JSON.stringify(DEF)); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => dkey(new Date());
+const dayDiff = (a,b) => Math.round((new Date(b+'T12:00') - new Date(a+'T12:00'))/864e5);
+function streakNow(){ if(!S.lastDay) return 0; return dayDiff(S.lastDay, today()) <= 1 ? S.streak : 0; }
+function addXp(n){
+  const t = today(); let grew = false;
+  S.xp += n; S.days[t] = (S.days[t]||0) + n;
+  if(S.lastDay !== t){ const d = S.lastDay ? dayDiff(S.lastDay, t) : 99; S.streak = d === 1 ? S.streak + 1 : 1; S.lastDay = t; S.best = Math.max(S.best, S.streak); grew = true; }
+  save(); return grew;
+}
+const lessonDone = id => !!S.done[id];
+function unlocked(i){ return i === 0 || lessonDone(LESSONS[i-1].id) || lessonDone(LESSONS[i].id); }
+function currentLesson(){ const i = LESSONS.findIndex(l => !lessonDone(l.id)); return i < 0 ? LESSONS.length-1 : i; }
+const quiet = () => Date.now() < S.quietUntil;
+
+/* ---------- words ---------- */
+const T = {
+ en:{learn:'Learn',practice:'Practice',phrases:'Phrases',me:'Me',start:'Start',check:'Check',cont:'Continue',skip:'Skip',
+  newP:'New phrase',hear:'Hear it',slow:'Slow',sayIt:'Say it',
+  qHearMean:'What did Kili say?',qPick:'Which one means',qHearRead:'Which one did you hear?',qMatch:'Tap the matching pairs',qBuild:'Listen and build what you hear',
+  qSpeak:'Say this out loud',tapMic:'Tap the mic and speak',listening:'Listening… speak now',heard:'Kili heard',again:'Try again',correct:'Correct answer',
+  great:'Great speaking!',good:'Good! Nearly there',close:'Close! Listen once more and try again',noHear:"Kili didn't catch that. Try again, a bit louder.",
+  selfSay:'Say it out loud, then tap the button',iSaid:'✓ I said it',noMic:'Speech check is not available here, so check yourself:',
+  micDenied:'Microphone is blocked. Allow it to get your speaking checked.',cantTalk:"Can't speak now",quietOn:'OK, no speaking for 15 minutes.',
+  noLangRec:'Malayalam speech recognition is missing. In Google app settings, add Malayalam under Voice. Using self-check for now.',
+  done:'Round complete!',xp:'XP',acc:'Accuracy',combo:'Best streak',inrow:'in a row',
+  quit:'Leave this round?',quitD:"You'll lose this round's progress.",quitY:'Leave',quitN:'Keep going',
+  locked:'Finish the round before this one first',goal:'Daily goal',dayStreak:'day streak',
+  blitz:'Listening blitz',blitzD:'60 seconds. Hear it, tap the meaning.',drill:'Speaking drill',drillD:'Say 6 phrases you know, out loud',
+  review:'Quick review',reviewD:'A short mix of everything so far',score:'Score',bestS:'Best',time:"Time's up!",playAgain:'Play again',
+  needLesson:'Finish your first round to unlock this',home:'Back',
+  scene:'Scene',listenChat:'Listen to the conversation',playChat:'▶ Play again',tapMeaning:'Tap a bubble to see its meaning',
+  yourTurn:'Your turn! What do you say?',roleplay:'Now you join in',you:'You',replay:'🔊 Hear the chat again',
+  learnR:'Learn',speakR:'Speak',talkR:'Chat',
+  stats:'Your progress',totalXp:'Total XP',bestStreak:'Best streak',rounds:'Rounds',spoken:'Phrases spoken',
+  thisWeek:'This week',settings:'Settings',explain:'Explain in',readHelp:'Reading help',latin:'English letters',deva:'देवनागरी',both:'Both',
+  mlScript:'Malayalam script',sound:'Sound effects',on:'On',off:'Off',reset:'Reset progress',resetSure:'Tap again to erase everything',
+  welcome:'Speak Malayalam from day one',welcomeD:'Kili the Kerala parrot teaches you to talk and understand everyday Malayalam. No script needed: you listen, repeat and chat.',
+  pickLang:'Which language should Kili explain in?',pickRead:'How should Kili write the sounds for you?',pickGoal:'Pick a daily goal',casual:'Easy',regular:'Steady',serious:'Serious',
+  perDay:'XP a day',letsgo:"Let's go",kiliSays:'Kili says',noVoiceIos:'No Malayalam voice on this iPhone. Open Settings › Accessibility › Spoken Content › Voices and download Malayalam if it is listed.',noLangRecIos:'This iPhone cannot check Malayalam speech, so check yourself:',noVoice:'No Malayalam voice found. On Android, install Google Text-to-Speech and add Malayalam.',
+  greatJob:'Great job',unit:'Situation',of:'of',phrasebook:'Your phrasebook',phrasebookD:'Tap any phrase to hear it. Handy when you are out and about.',
+  soundOn:'Turn your sound on 🔊 Kili talks a lot!',herToday:'Say this to her today',herD:'You practised this one. Say it to her and watch her smile!',learned:'learned',tip:'Tip'},
+ hi:{learn:'सीखें',practice:'अभ्यास',phrases:'वाक्य',me:'मैं',start:'शुरू',check:'जाँचें',cont:'आगे',skip:'छोड़ें',
+  newP:'नया वाक्य',hear:'सुनें',slow:'धीरे',sayIt:'बोलें',
+  qHearMean:'किली ने क्या कहा?',qPick:'इनमें से किसका मतलब है',qHearRead:'आपने कौन-सा सुना?',qMatch:'सही जोड़ियाँ मिलाएँ',qBuild:'सुनें और जो सुना वो बनाएँ',
+  qSpeak:'इसे ज़ोर से बोलें',tapMic:'माइक दबाकर बोलें',listening:'सुन रहा हूँ… अब बोलें',heard:'किली ने सुना',again:'फिर से',correct:'सही जवाब',
+  great:'बहुत बढ़िया बोला!',good:'अच्छा! लगभग सही',close:'करीब! एक बार और सुनकर बोलें',noHear:'किली सुन नहीं पाया। थोड़ा ज़ोर से बोलें।',
+  selfSay:'ज़ोर से बोलें, फिर बटन दबाएँ',iSaid:'✓ मैंने बोल दिया',noMic:'यहाँ बोलने की जाँच नहीं हो सकती, खुद जाँचें:',
+  micDenied:'माइक बंद है। बोलने की जाँच के लिए माइक की अनुमति दें।',cantTalk:'अभी बोल नहीं सकते',quietOn:'ठीक है, 15 मिनट तक बोलना नहीं।',
+  noLangRec:'मलयालम वॉइस पहचान नहीं मिली। Google ऐप की सेटिंग में Voice के अंदर मलयालम जोड़ें। अभी खुद जाँचें।',
+  done:'राउंड पूरा!',xp:'XP',acc:'सटीकता',combo:'लगातार सही',inrow:'लगातार',
+  quit:'राउंड छोड़ें?',quitD:'इस राउंड की प्रगति चली जाएगी।',quitY:'छोड़ें',quitN:'जारी रखें',
+  locked:'पहले पिछला राउंड पूरा करें',goal:'रोज़ का लक्ष्य',dayStreak:'दिन लगातार',
+  blitz:'सुनो और पहचानो',blitzD:'60 सेकंड। सुनें और मतलब चुनें।',drill:'बोलने का अभ्यास',drillD:'सीखे हुए 6 वाक्य ज़ोर से बोलें',
+  review:'झटपट दोहराई',reviewD:'अब तक का छोटा मिश्रण',score:'स्कोर',bestS:'सबसे अच्छा',time:'समय खत्म!',playAgain:'फिर खेलें',
+  needLesson:'इसे खोलने के लिए पहला राउंड पूरा करें',home:'वापस',
+  scene:'दृश्य',listenChat:'बातचीत सुनें',playChat:'▶ फिर से सुनें',tapMeaning:'मतलब देखने के लिए बुलबुले पर दबाएँ',
+  yourTurn:'आपकी बारी! आप क्या कहेंगे?',roleplay:'अब आप बात करें',you:'आप',replay:'🔊 बातचीत फिर सुनें',
+  learnR:'सीखें',speakR:'बोलें',talkR:'बातचीत',
+  stats:'आपकी प्रगति',totalXp:'कुल XP',bestStreak:'सबसे लंबी लड़ी',rounds:'राउंड',spoken:'बोले गए वाक्य',
+  thisWeek:'इस हफ़्ते',settings:'सेटिंग',explain:'समझाने की भाषा',readHelp:'पढ़ने में मदद',latin:'English letters',deva:'देवनागरी',both:'दोनों',
+  mlScript:'मलयालम लिपि',sound:'आवाज़ें',on:'चालू',off:'बंद',reset:'प्रगति मिटाएँ',resetSure:'सब मिटाने के लिए फिर दबाएँ',
+  welcome:'पहले दिन से मलयालम बोलें',welcomeD:'केरल का तोता किली आपको रोज़ की मलयालम बोलना और समझना सिखाएगा। लिपि की ज़रूरत नहीं: सुनें, दोहराएँ, बात करें।',
+  pickLang:'किली किस भाषा में समझाए?',pickRead:'किली आवाज़ें किस लिपि में लिखे?',pickGoal:'रोज़ का लक्ष्य चुनें',casual:'आसान',regular:'नियमित',serious:'गंभीर',
+  perDay:'XP रोज़',letsgo:'चलो शुरू करें',kiliSays:'किली कहता है',noVoiceIos:'इस iPhone पर मलयालम आवाज़ नहीं मिली। Settings › Accessibility › Spoken Content › Voices में मलयालम हो तो डाउनलोड करें।',noLangRecIos:'यह iPhone मलयालम बोली नहीं जाँच सकता, खुद जाँचें:',noVoice:'मलयालम आवाज़ नहीं मिली। Android पर Google Text-to-Speech में मलयालम जोड़ें।',
+  greatJob:'शाबाश',unit:'स्थिति',of:'में से',phrasebook:'आपकी वाक्य-पुस्तिका',phrasebookD:'किसी भी वाक्य को दबाकर सुनें। बाहर जाते समय काम आएगी।',
+  soundOn:'आवाज़ चालू करें 🔊 किली बहुत बोलता है!',herToday:'आज उससे यह कहें',herD:'आपने इसका अभ्यास किया है। उससे कहिए और उसकी मुस्कान देखिए!',learned:'सीखे',tip:'टिप'}
+};
+const L = () => S.lang || 'en';
+const t = k => (T[L()]||T.en)[k] || T.en[k] || k;
+const IOS = (NATIVE && NATIVE.platform === 'ios') || /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const tx = o => o ? (o[L()] || o.en || '') : '';
+const meaning = it => L() === 'hi' ? (it.hi || it.en) : it.en;
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const readMode = () => S.read || (L() === 'hi' ? 'both' : 'latin');
+const primary = it => readMode() === 'deva' || (readMode() === 'both' && L() === 'hi') ? it.deva : it.tr;
+const secondary = it => readMode() !== 'both' ? '' : (primary(it) === it.deva ? it.tr : it.deva);
+function reading(it, size){ // the sounds, written in letters the learner can read
+  const sec = secondary(it);
+  return `<div class="rd ${size||''}"><div class="p">${esc(primary(it))}</div>${sec?`<div class="s">${esc(sec)}</div>`:''}${S.showMl?`<div class="m ml">${esc(it.ml)}</div>`:''}</div>`;
+}
+const PRAISE = [['കൊള്ളാം!','kollaam','nice!','कॊळ्ळाम्','बढ़िया!'],['അടിപൊളി!','adipoli','awesome!','अडिपॊळि','ज़बरदस्त!'],['സൂപ്പർ!','super','super!','सूप्पर्','सुपर!'],['മിടുക്കൻ!','midukkan','clever one!','मिडुक्कन्','होशियार!'],['ശരിയാണ്!','shariyaanu',"that's right!",'शरियाणु','सही है!']];
+const praise = (quietly) => { const p = pick(PRAISE); if(!quietly) setTimeout(() => speak(p[0]), 700); return `<b>${esc(L()==='hi'?p[3]:p[1])}!</b> ${esc(L()==='hi'?p[4]:p[2])}`; };
+
+/* ---------- helpers ---------- */
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pick = a => a[rnd(a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function knownItems(){ // phrases from unlocked situations
+  const ids = new Set(LESSONS.filter((l, i) => unlocked(i)).map(l => l.u.id));
+  return UNITS.filter(u => ids.has(u.id)).flatMap(u => u._items);
+}
+function learnedItems(){ return LESSONS.filter(l => l.kind === 'learn' && lessonDone(l.id)).flatMap(l => l.items); }
+function herLine(fromLesson){ // a partner-track phrase he has practised; prefers well-spoken ones
+  const isLove = it => { const u = UNITS.find(x => x.id === it._u); return !!(u && u.track === 'love'); };
+  let pool = (fromLesson && fromLesson.kind === 'learn' && fromLesson.u.track === 'love') ? fromLesson.items : learnedItems().filter(isLove);
+  if(!pool.length) return null;
+  const good = pool.filter(it => (S.stars[it.ml]||0) >= 2); if(good.length) pool = good;
+  if(fromLesson && fromLesson.u.track === 'love') return pick(pool);
+  return pool[Math.floor(Date.now() / 864e5) % pool.length];
+}
+function herCard(it){
+  if(!it) return '';
+  return `<div class="card her"><div class="hh">💌 ${t('herToday')}</div><div class="hb"><span class="e">${esc(it.emoji)}</span><div class="w">${reading(it)}<div class="hm">${esc(meaning(it))}</div></div>${spkBtn(it.ml, true)}</div><div class="hd">${t('herD')}</div></div>`;
+}
+function distractors(it, n, keyFn, pool){
+  const seen = new Set([keyFn(it)]); const out = [];
+  const u = UNITS.find(u => u.id === it._u); const same = shuffle(u ? u._items : []);
+  for(const x of same.concat(shuffle(pool || knownItems()), shuffle(UNITS.flatMap(u => u._items)))){
+    const k = keyFn(x); if(!k || seen.has(k)) continue; seen.add(k); out.push(x); if(out.length >= n) break; }
+  return out;
+}
+
+/* ---------- sound effects ---------- */
+let AC = null;
+function tone(freqs, dur=0.12, type='sine', vol=0.18){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    let tt = AC.currentTime;
+    freqs.forEach(f => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(0.001, tt+dur); o.connect(g); g.connect(AC.destination); o.start(tt); o.stop(tt+dur); tt += dur*0.8; });
+  }catch(e){}
+}
+const sfx = {
+  good: () => { tone([660,880],0.11,'triangle'); buzz(25); },
+  bad:  () => { tone([220,180],0.16,'sawtooth',0.08); buzz(40); },
+  tap:  () => tone([520],0.05,'triangle',0.08),
+  win:  () => tone([523,659,784,1047,1319],0.13,'triangle',0.16),
+  combo:() => tone([784,988,1175],0.08,'square',0.06),
+  mic:  () => tone([880,1175],0.07,'sine',0.12)
+};
+function buzz(p){ try{ if(NATIVE && NATIVE.vibrate) NATIVE.vibrate(p); else if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+/* ---------- voice out (TTS) ---------- */
+let mlVoice = null, voiceWarned = false, sayN = 0; const sayWait = {};
+/* In the claude.ai web preview, use the platform's voice and dictation when offered */
+let PTTS = null, PDICT = null;
+try{ if(!NATIVE && window.claude && window.claude.use){
+  window.claude.use('tts').then(x => { PTTS = x; }).catch(() => {});
+  window.claude.use('dictation').then(x => { PDICT = x; }).catch(() => {}); } }catch(e){}
+function findVoice(){ try{ const v = speechSynthesis.getVoices(); mlVoice = v.find(x => /^ml/i.test(x.lang)) || null; }catch(e){} }
+if(window.speechSynthesis){ findVoice(); try{ speechSynthesis.onvoiceschanged = findVoice; }catch(e){} }
+window.kiliSpoken = id => { const f = sayWait[id]; if(f){ delete sayWait[id]; f(); } };
+function speak(text, opt){ // resolves when speech ends (or after a safe guess)
+  opt = typeof opt === 'object' && opt ? opt : {slow:!!opt};
+  const clean = String(text).replace(/[?!.,…]/g,' ').replace(/\s+/g,' ').trim();
+  const rate = opt.slow ? 0.55 : 0.85, pitch = opt.pitch || 1;
+  const guess = 700 + clean.length * (opt.slow ? 140 : 85);
+  return new Promise(res => {
+    const id = 'k' + (++sayN); let fin = false; const done = () => { if(!fin){ fin = true; res(); } };
+    setTimeout(done, guess + 2500);
+    if(NATIVE && NATIVE.speakAs){
+      try{ sayWait[id] = done; NATIVE.speakAs(clean, rate, pitch, id); if(NATIVE.hasVoice && !NATIVE.hasVoice()){ warnVoice(); setTimeout(done, guess); } return; }catch(e){}
+    }
+    const browserSay = () => {
+    if(!window.speechSynthesis){ warnVoice(); setTimeout(done, guess); return; }
+    try{
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean); u.lang = 'ml-IN'; u.rate = rate; u.pitch = pitch; if(mlVoice) u.voice = mlVoice;
+      u.onend = done; u.onerror = () => setTimeout(done, 300);
+      speechSynthesis.speak(u);
+      if(!mlVoice) setTimeout(() => { findVoice(); if(!mlVoice) warnVoice(); }, 400);
+    }catch(e){ warnVoice(); setTimeout(done, guess); }
+    };
+    if(PTTS && !mlVoice){
+      const voice = pitch > 1.1 ? 'airy' : pitch < 0.95 ? 'rounded' : undefined;
+      PTTS.speak(clean, Object.assign({language:'ml', rate: opt.slow ? 0.7 : 0.95}, voice ? {voice} : {})).then(done, e => { if(e && e.code === 'viewer_stopped') done(); else browserSay(); });
+      return;
+    }
+    browserSay();
+  });
+}
+function hush(){ try{ if(PTTS && PTTS.active()) PTTS.stop().catch(() => {}); }catch(e){} try{ if(NATIVE && NATIVE.stopSpeaking) NATIVE.stopSpeaking(); else if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+function warnVoice(){ if(voiceWarned) return; voiceWarned = true; toast(t(IOS ? 'noVoiceIos' : 'noVoice'), 5000);
+  const el = $('.toast'); if(el && NATIVE && NATIVE.installVoice){ el.style.cursor = 'pointer'; el.textContent += ' 👉'; el.onclick = () => NATIVE.installVoice(); } }
+
+/* ---------- voice in (speech recognition) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recWait = null, recBroken = false;
+window.kiliHeard = r => { const f = recWait; recWait = null; if(f) f(r); };
+window.kiliMic = st => { const el = $('.mic'); if(el) el.dataset.st = st; };
+function canListen(){
+  if(recBroken) return false;
+  if(NATIVE && NATIVE.canListen){ try{ return NATIVE.canListen(); }catch(e){ return false; } }
+  return !!(PDICT || SR);
+}
+function listen(){
+  hush();
+  return new Promise(res => {
+    const finish = r => { if(['language','unavailable','service-not-allowed','audio-capture'].includes(r.error)) recBroken = r.error; res(r); };
+    if(NATIVE && NATIVE.listen){ recWait = finish; setTimeout(() => { if(recWait === finish){ recWait = null; finish({ok:false, error:'timeout'}); } }, 15000); NATIVE.listen('ml-IN'); return; }
+    if(PDICT){ // platform dictation: start synchronously inside the tap
+      let text = '', ended = false, sil = null; const offs = [];
+      const end = x => { if(ended) return; ended = true; clearTimeout(cap); clearTimeout(sil); offs.forEach(f => { try{ f(); }catch(e){} }); finish(x); };
+      const stop = () => PDICT.stop().catch(() => {});
+      offs.push(PDICT.onFinal(e => { text += e.text; clearTimeout(sil); sil = setTimeout(stop, 1200); }));
+      offs.push(PDICT.onPartial(e => { if(e.text) window.kiliMic('speech'); }));
+      offs.push(PDICT.onState(e => { if(e.state === 'listening') window.kiliMic('ready');
+        if(e.state === 'idle' && e.reason){ if(text.trim()) end({ok:true, texts:[text.trim()]});
+          else end({ok:false, error: e.reason === 'not_granted' ? 'denied' : e.reason === 'unavailable' ? 'language' : 'nomatch'}); } }));
+      const cap = setTimeout(stop, 8000);
+      PDICT.start({language:'ml'}).catch(err => end({ok:false, error: err.code === 'not_granted' ? 'denied' : err.code === 'unavailable' ? 'language' : 'nomatch'}));
+      return;
+    }
+    if(!SR){ finish({ok:false, error:'unavailable'}); return; }
+    try{
+      const r = new SR(); r.lang = 'ml-IN'; r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
+      let got = false, started = false;
+      const end = x => { if(got) return; got = true; finish(x); };
+      r.onresult = e => { const texts = []; for(const res of e.results) for(const alt of res) texts.push(alt.transcript); end({ok:true, texts}); };
+      r.onerror = e => end({ok:false, error: e.error === 'not-allowed' ? 'denied' : e.error === 'no-speech' ? 'timeout' : e.error === 'language-not-supported' ? 'language' : e.error === 'network' ? 'unavailable' : e.error});
+      r.onend = () => end({ok:false, error:'nomatch'});
+      r.onaudiostart = () => { started = true; window.kiliMic('ready'); };
+      r.onspeechstart = () => window.kiliMic('speech');
+      r.start();
+      setTimeout(() => { if(!started && !got){ try{ r.abort(); }catch(e){} end({ok:false, error:'unavailable'}); } }, 5000);
+      setTimeout(() => { if(!got){ try{ r.stop(); }catch(e){} setTimeout(() => end({ok:false, error:'timeout'}), 1500); } }, 12000);
+    }catch(e){ finish({ok:false, error:'unavailable'}); }
+  });
+}
+/* Malayalam letters -> rough English letters, so learners can read what Kili heard */
+const V = {'അ':'a','ആ':'aa','ഇ':'i','ഈ':'ee','ഉ':'u','ഊ':'oo','ഋ':'ru','എ':'e','ഏ':'e','ഐ':'ai','ഒ':'o','ഓ':'o','ഔ':'au'};
+const SG = {'ാ':'aa','ി':'i','ീ':'ee','ു':'u','ൂ':'oo','ൃ':'ru','െ':'e','േ':'e','ൈ':'ai','ൊ':'o','ോ':'o','ൌ':'au','ൗ':'au'};
+const CN = {'ക':'k','ഖ':'kh','ഗ':'g','ഘ':'gh','ങ':'ng','ച':'ch','ഛ':'chh','ജ':'j','ഝ':'jh','ഞ':'nj','ട':'t','ഠ':'th','ഡ':'d','ഢ':'dh','ണ':'n','ത':'th','ഥ':'th','ദ':'d','ധ':'dh','ന':'n','പ':'p','ഫ':'ph','ബ':'b','ഭ':'bh','മ':'m','യ':'y','ര':'r','ല':'l','വ':'v','ശ':'sh','ഷ':'sh','സ':'s','ഹ':'h','ള':'l','ഴ':'zh','റ':'r'};
+const CH = {'ൺ':'n','ൻ':'n','ർ':'r','ൽ':'l','ൾ':'l','ൿ':'k','ം':'m','ഃ':'h'};
+function mlToLatin(s){
+  let out = ''; const ch = [...String(s)];
+  for(let i = 0; i < ch.length; i++){
+    const c = ch[i], n = ch[i+1];
+    if(CN[c]){
+      if(c === 'റ' && n === '്' && ch[i+2] === 'റ'){ out += 'tt'; i += 2; if(SG[ch[i+1]]){ out += SG[ch[++i]]; } else if(ch[i+1] === '്'){ out += 'u'; i++; } else out += 'a'; continue; }
+      if(c === 'ന' && n === '്' && ch[i+2] === 'റ'){ out += 'nt'; i += 2; if(SG[ch[i+1]]){ out += SG[ch[++i]]; } else if(ch[i+1] === '്'){ out += 'u'; i++; } else out += 'a'; continue; }
+      out += CN[c];
+      if(n && SG[n]){ out += SG[n]; i++; }
+      else if(n === '്'){ const nn = ch[i+2]; if(!nn || /[\s?!.,]/.test(nn)) out += 'u'; i++; }
+      else out += 'a';
+    } else if(V[c]) out += V[c];
+    else if(CH[c]) out += CH[c];
+    else if(c === '‌' || c === '‍') {}
+    else out += c;
+  }
+  return out;
+}
+function normMl(s){
+  return String(s).replace(/ൺ/g,'ണ്').replace(/ൻ/g,'ന്').replace(/ർ/g,'ര്').replace(/ൽ/g,'ല്').replace(/ൾ/g,'ള്').replace(/ൿ/g,'ക്')
+    .replace(/[^ഀ-ൿ]/g,'').replace(/്$/,'');
+}
+function normLat(s){
+  return String(s).toLowerCase().replace(/[^a-z]/g,'').replace(/zh/g,'l').replace(/sh/g,'s').replace(/([tdckpbg])h/g,'$1')
+    .replace(/ee/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/(.)\1+/g,'$1');
+}
+function lev(a, b){
+  a = [...a]; b = [...b]; if(!a.length) return b.length; if(!b.length) return a.length;
+  let prev = Array.from({length:b.length+1}, (_, i) => i);
+  for(let i = 1; i <= a.length; i++){ const cur = [i];
+    for(let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur; }
+  return prev[b.length];
+}
+const sim = (a, b) => { if(!a || !b) return 0; return 1 - lev(a, b) / Math.max([...a].length, [...b].length); };
+function scoreSpeech(it, texts){
+  let best = 0, bestText = '';
+  const tm = normMl(it.ml), tl = normLat(it.tr);
+  (texts||[]).forEach(x => {
+    const hasMl = /[ഀ-ൿ]/.test(x);
+    const s = Math.max(hasMl ? sim(normMl(x), tm) : 0, sim(normLat(hasMl ? mlToLatin(x) : x), tl));
+    if(s > best || !bestText){ best = Math.max(best, s); bestText = s >= best ? x : bestText; }
+  });
+  return {score:best, text:bestText, latin: /[ഀ-ൿ]/.test(bestText) ? mlToLatin(bestText) : bestText};
+}
+
+/* ---------- mascot ---------- */
+function kili(mood){
+  const eye = mood === 'happy' ? '<path d="M58 40q5-6 10 0" stroke="#13271c" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : '<circle cx="63" cy="40" r="5" fill="#13271c"/><circle cx="65" cy="38" r="1.6" fill="#fff"/>';
+  const beak = mood === 'talk' ? '<path d="M74 34 Q92 34 88 46 Q80 44 72 44Z" fill="#e0332a"/><path d="M73 50 Q82 54 84 60 Q76 58 71 52Z" fill="#a51e17"/>'
+    : '<path d="M74 36 Q92 38 86 56 Q80 50 72 48Z" fill="#e0332a"/><path d="M74 46 Q80 52 84 54 Q78 56 72 50Z" fill="#a51e17"/>';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="48" cy="92" rx="22" ry="4" fill="currentColor" opacity=".08"/>
+  <path d="M30 86 Q20 98 12 96 Q22 88 26 78Z" fill="#167a45"/>
+  <ellipse cx="46" cy="64" rx="24" ry="25" fill="#2fae62"/>
+  <path d="M30 58 Q22 74 36 86 Q46 74 44 60Z" fill="#1f8a4c"/>
+  <circle cx="58" cy="40" r="22" fill="#38c06f"/>
+  <path d="M42 54 Q58 64 76 52" stroke="#13271c" stroke-width="3" fill="none" opacity=".7"/>
+  <path d="M44 55 Q58 63 74 54" stroke="#ef7fa8" stroke-width="2.5" fill="none"/>
+  ${eye}${beak}
+  <ellipse cx="50" cy="50" rx="5" ry="3" fill="#ffb3a6" opacity=".6"/></svg>`;
+}
+
+/* ---------- shell ---------- */
+let tab = 'learn', lesson = null, modalOpen = null, blitzTimer = null;
+function toast(msg, ms=1800){ const old = $('.toast'); if(old) old.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; app.appendChild(d); setTimeout(() => d.remove(), ms); }
+function ring(){
+  const v = S.days[today()]||0, p = Math.min(1, v/S.goal), r = 14, c = 2*Math.PI*r;
+  return `<div class="ring" title="${t('goal')}: ${v}/${S.goal}"><svg viewBox="0 0 34 34" width="34" height="34"><circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg><b>${p>=1?'✓':Math.round(p*100)+'%'}</b></div>`;
+}
+function topbar(){
+  const st = streakNow(), doneToday = S.lastDay === today();
+  return `<header class="topbar"><div class="brand">${kili()}<span>Kili</span></div>
+  <span class="chip fire ${doneToday?'':'off'}" title="${t('dayStreak')}">🔥 ${st}</span>
+  <span class="chip xp">⭐ ${S.xp}</span>${ring()}</header>`;
+}
+function tabs(){
+  const b = (id, ic) => `<button data-tab="${id}" class="${tab===id?'on':''}"><span class="ic">${ic}</span>${t(id)}</button>`;
+  return `<nav class="tabs">${b('learn','🗺️')}${b('practice','🎯')}${b('phrases','📒')}${b('me','🦜')}</nav>`;
+}
+function shell(inner){
+  app.innerHTML = topbar() + `<main class="screen" id="scr">${inner}</main>` + tabs() + '<canvas id="confetti"></canvas>';
+  $$('.tabs button').forEach(b => b.onclick = () => { sfx.tap(); tab = b.dataset.tab; render(); });
+}
+function render(){
+  stopBlitz(); hush();
+  if(!S.lang) return onboarding();
+  if(tab === 'learn') return homeScreen();
+  if(tab === 'practice') return practiceScreen();
+  if(tab === 'phrases') return phrasebook();
+  if(tab === 'me') return meScreen();
+}
+function spkBtn(text, sm){ return `<button class="spk ${sm?'sm':''}" data-say="${esc(text)}" aria-label="${t('hear')}">🔊</button>`; }
+function slowBtn(text){ return `<button class="spk slow sm" data-say="${esc(text)}" data-slow="1" aria-label="${t('slow')}">🐢</button>`; }
+function wireSpk(root){ $$('[data-say]', root).forEach(b => b.onclick = e => { e.stopPropagation(); b.classList.add('talking'); speak(b.dataset.say, {slow:!!b.dataset.slow}).then(() => b.classList.remove('talking')); }); }
+
+/* ---------- onboarding ---------- */
+function onboarding(step=0, draft={lang:'en', read:null, goal:20}){
+  const tt = k => (T[draft.lang]||T.en)[k];
+  let body;
+  if(step === 0){
+    body = `<div class="onb"><div class="hero">${kili('talk')}<div class="big">namaskaaram!</div><div class="deva" style="color:var(--mute)">नमस्कारम् ${spkBtn('നമസ്കാരം', true)}</div>
+    <h2>${tt('welcome')}</h2><p class="sub">${tt('welcomeD')}</p></div>
+    <p class="q" style="font-size:18px">${tt('pickLang')}</p>
+    <button class="choice ${draft.lang==='en'?'on':''}" data-l="en"><span class="ic">Aa</span><span><div class="t">English</div><div class="d">Meanings and tips in English</div></span></button>
+    <button class="choice ${draft.lang==='hi'?'on':''}" data-l="hi"><span class="ic">अ</span><span><div class="t">हिंदी</div><div class="d">हिंदी में मतलब और टिप्स</div></span></button>
+    <button class="btn" id="next">${tt('cont')}</button></div>`;
+  } else if(step === 1){
+    const r = draft.read || (draft.lang === 'hi' ? 'both' : 'latin');
+    const c = (v, ic, ex) => `<button class="choice ${r===v?'on':''}" data-r="${v}"><span class="ic">${ic}</span><span><div class="t">${tt(v)}</div><div class="d">${ex}</div></span></button>`;
+    body = `<div class="onb"><div class="kili-say">${kili()}<div class="bubble">${tt('pickRead')}</div></div>
+    ${c('latin','Aa','sukhamaano?')}${c('deva','अ','सुखमाणो?')}${c('both','Aअ','सुखमाणो? · sukhamaano?')}
+    <button class="btn" id="next">${tt('cont')}</button></div>`;
+  } else {
+    const g = (v, k, ic) => `<button class="choice ${draft.goal===v?'on':''}" data-g="${v}"><span class="ic">${ic}</span><span><div class="t">${tt(k)}</div><div class="d">${v} ${tt('perDay')}</div></span></button>`;
+    body = `<div class="onb"><div class="kili-say">${kili()}<div class="bubble">${tt('pickGoal')}</div></div>
+    ${g(10,'casual','🌱')}${g(20,'regular','🌴')}${g(40,'serious','🐘')}
+    <div class="card" style="text-align:center;font-weight:700">${tt('soundOn')}</div>
+    <button class="btn" id="next">${tt('letsgo')}</button></div>`;
+  }
+  app.innerHTML = `<main class="screen">${body}</main>`;
+  wireSpk(app);
+  $$('[data-l]').forEach(b => b.onclick = () => { sfx.tap(); draft.lang = b.dataset.l; draft.read = null; onboarding(0, draft); });
+  $$('[data-r]').forEach(b => b.onclick = () => { sfx.tap(); draft.read = b.dataset.r; onboarding(1, draft); });
+  $$('[data-g]').forEach(b => b.onclick = () => { sfx.tap(); draft.goal = +b.dataset.g; onboarding(2, draft); });
+  $('#next').onclick = () => { sfx.tap();
+    if(step === 0) onboarding(1, draft);
+    else if(step === 1){ draft.read = draft.read || (draft.lang === 'hi' ? 'both' : 'latin'); onboarding(2, draft); }
+    else { S.lang = draft.lang; S.read = draft.read; S.goal = draft.goal; save(); tab = 'learn'; render(); speak('നമസ്കാരം'); } };
+}
+
+/* ---------- home / path ---------- */
+function homeScreen(){
+  const cur = currentLesson(); const cu = LESSONS[cur].u;
+  let html = `<div class="kili-say">${kili()}<div class="bubble"><b>${t('kiliSays')}:</b> ${esc(tx(cu.tip))}</div></div>` + herCard(herLine());
+  UNITS.forEach((u, ui) => {
+    const ls = LESSONS.filter(l => l.u === u), done = ls.filter(l => lessonDone(l.id)).length;
+    html += `<div class="unit-head sec-${u.track === 'love' ? 'love' : ['letters','words','phrases'][ui%3]}"><div class="uic">${u.icon}</div><div><div class="t">${esc(tx(u.title))}</div><div class="s">${t('unit')} ${ui+1} · ${done} / 3</div></div></div><div class="path">`;
+    ls.forEach((l, k) => {
+      const i = LESSONS.indexOf(l), off = [-50, 30, -10][k] * (ui % 2 ? -1 : 1);
+      const isDone = lessonDone(l.id), open = unlocked(i), isCur = i === cur && !isDone;
+      const st = isDone ? S.done[l.id].stars || 1 : 0;
+      const stars = isDone ? '⭐'.repeat(st) + '<span style="opacity:.25">' + '⭐'.repeat(3-st) + '</span>' : '';
+      const label = [t('learnR'), t('speakR'), t('talkR')][k];
+      html += `<div class="node-wrap" style="transform:translateX(${off}px)"><button class="node ${isDone?'done':''} ${open?'':'lock'} ${isCur?'cur':''}" data-l="${i}" aria-label="${esc(tx(u.title))} ${label}">${isCur?`<span class="start-pop">${t('start')}</span>`:''}${open ? l.icon : '🔒'}${stars?`<span class="stars">${stars}</span>`:''}</button><div class="node-label">${label}</div></div>`;
+    });
+    html += '</div>';
+  });
+  shell(html); wireSpk($('#scr'));
+  $$('.node').forEach(b => b.onclick = () => {
+    const i = +b.dataset.l;
+    if(!unlocked(i)){ b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250}); sfx.bad(); toast(t('locked')); return; }
+    sfx.tap(); lessonSheet(i);
+  });
+  const c = $('.node.cur'); if(c) setTimeout(() => c.scrollIntoView({block:'center', behavior:'smooth'}), 60);
+}
+function lessonSheet(i){
+  const l = LESSONS[i], u = l.u, done = lessonDone(l.id);
+  const list = l.kind === 'talk'
+    ? `<div class="card" style="text-align:center"><div style="font-size:34px">${u.talk.cast.a.emoji} 💬 🙋</div><div style="font-weight:800">${esc(tx(u.talk.cast.a.name))}</div><div class="sub" style="margin:0">${esc(tx(u.talk.scene))}</div></div>`
+    : `<div class="card plist">${l.items.map(it => `<div class="pl"><span class="e">${esc(it.emoji)}</span><span><b>${esc(primary(it))}</b><small>${esc(meaning(it))}</small></span></div>`).join('')}</div>`;
+  openModal(`<div class="stack"><div class="row" style="align-items:center"><div style="flex:none;font-size:44px">${esc(u.icon)}</div><div><div style="font-size:13px;color:var(--mute);font-weight:800">${t('unit')} ${l.ui+1} ${t('of')} ${UNITS.length} · ${[t('learnR'),t('speakR'),t('talkR')][i%3]}</div><h2 style="margin:0">${esc(tx(u.title))}</h2></div></div>
+   ${list}<button class="btn ${done?'gold':''}" id="go">${done ? t('practice') : t('start')}</button></div>`);
+  $('#go').onclick = () => { closeModal(); startLesson(l, done); };
+}
+
+/* ---------- step builders ---------- */
+function learnSteps(l, review){
+  const it = l.items, steps = [];
+  const quizzes = ['hearMean','pickSound','hearRead'];
+  for(let g = 0; g < it.length; g += 2){
+    const grp = it.slice(g, g+2);
+    if(!review) grp.forEach(x => steps.push({k:'intro', it:x}));
+    grp.forEach((x, j) => steps.push({k:quizzes[(g/2 + j) % 3], it:x}));
+    grp.forEach(x => steps.push({k:'speak', it:x}));
+    if(g > 0) steps.push({k:pick(quizzes), it:pick(it.slice(0, g))});
+  }
+  if(it.length >= 3) steps.push({k:'match', items:shuffle(it).slice(0, 4)});
+  shuffle(it.filter(x => primary(x).trim().includes(' '))).slice(0, 2).forEach(x => steps.push({k:'build', it:x}));
+  steps.push({k:'hearMean', it:pick(it)});
+  if(review) return shuffle(steps.filter(s => s.k !== 'match')).slice(0, 10).concat([{k:'match', items:shuffle(it).slice(0, 4)}]);
+  return steps;
+}
+function talkSteps(l){
+  const tk = l.u.talk, steps = [{k:'chat', l}];
+  tk.quiz.forEach(q => steps.push({k:'chatQ', l, q}));
+  steps.push({k:'role', l});
+  shuffle(tk.lines.filter(x => x.who === 'you')).slice(0, 2).forEach(x => steps.push({k:'speak', it:Object.assign({emoji:'🙋'}, x, {_u:l.u.id})}));
+  return steps;
+}
+function mixSteps(items, n){
+  const ks = ['hearMean','pickSound','hearRead','speak','hearMean','speak'];
+  const steps = shuffle(items).slice(0, n).map((it, i) => ({k:ks[i % ks.length], it}));
+  const b = items.filter(x => primary(x).includes(' ')); if(b.length) steps.splice(4, 0, {k:'build', it:pick(b)});
+  if(items.length >= 4) steps.push({k:'match', items:shuffle(items).slice(0, 4)});
+  return steps;
+}
+function startLesson(l, review, customSteps, backTab, allowSpeak){
+  const steps = (customSteps || (l.kind === 'talk' ? talkSteps(l) : learnSteps(l, review))).filter(s => allowSpeak || !(s.k === 'speak' && quiet()));
+  lesson = {l, review, steps, i:0, right:0, wrong:0, combo:0, maxCombo:0, spoke:0, backTab};
+  lessonFrame(); showStep();
+}
+function lessonFrame(){
+  app.innerHTML = `<div class="lesson-top"><button class="x" id="quit" aria-label="close">✕</button><div class="bar"><i id="prog" style="width:0%"></i></div><div class="combo" id="combo"></div></div>
+  <section class="ex" id="ex"></section><footer class="ex-foot" id="foot"></footer><div class="fb" id="fb"></div><canvas id="confetti"></canvas>`;
+  $('#quit').onclick = askQuit;
+}
+function askQuit(){
+  openModal(`<div class="stack" style="text-align:center">${kili()}<h2>${t('quit')}</h2><p class="sub">${t('quitD')}</p><button class="btn" id="stay">${t('quitN')}</button><button class="btn ghost" id="leave">${t('quitY')}</button></div>`);
+  const k = $('.sheet svg'); if(k){ k.style.width='90px'; k.style.height='90px'; k.style.margin='0 auto'; }
+  $('#stay').onclick = closeModal; $('#leave').onclick = () => { closeModal(); const bt = lesson && lesson.backTab; lesson = null; if(bt) tab = bt; render(); };
+}
+function progress(){ if(!lesson) return; const p = lesson.steps.length ? lesson.i / lesson.steps.length : 0; const el = $('#prog'); if(el) el.style.width = (p*100)+'%';
+  const c = $('#combo'); if(c) c.textContent = lesson.combo >= 3 ? '🔥'+lesson.combo : ''; }
+const EX = {};
+function showStep(){
+  if(!lesson) return;
+  progress(); hush();
+  if(lesson.i >= lesson.steps.length) return finishLesson();
+  const s = lesson.steps[lesson.i]; const ex = $('#ex'), foot = $('#foot');
+  hideFb(); ex.scrollTop = 0; foot.innerHTML = ''; ex.className = 'ex';
+  EX[s.k](s, ex, foot);
+  ex.firstElementChild && ex.firstElementChild.classList.add('pop');
+}
+function next(){ if(!lesson) return; lesson.i++; showStep(); }
+function footCheck(foot, onCheck, label){
+  foot.innerHTML = `<button class="btn" id="chk" disabled>${label||t('check')}</button>`;
+  const b = $('#chk'); b.onclick = onCheck; return b;
+}
+function mark(ok){
+  if(ok){ lesson.right++; lesson.combo++; lesson.maxCombo = Math.max(lesson.maxCombo, lesson.combo); sfx.good(); if(lesson.combo % 5 === 0) setTimeout(sfx.combo, 200); }
+  else { lesson.wrong++; lesson.combo = 0; sfx.bad(); }
+  progress();
+}
+function grade(ok, s, answerHtml){
+  mark(ok);
+  if(!ok && !s.retry) lesson.steps.push(Object.assign({}, s, {retry:true}));
+  showFb(ok, ok ? `<div class="h">${praise(true)}</div>${lesson.combo>=3?`<div class="d" style="color:inherit">🔥 ${lesson.combo} ${t('inrow')}</div>`:''}`
+                 : `<div class="h">✗ ${t('correct')}:</div><div class="d">${answerHtml}</div>`, t('cont'), next);
+}
+function showFb(ok, html, label, action){
+  const fb = $('#fb'); if(!fb) return; fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+  fb.innerHTML = html + `<button class="btn ${ok?'':'red'}" id="fbgo">${label}</button>`;
+  $('#fbgo').onclick = () => { sfx.tap(); action(); };
+  wireSpk(fb);
+  $('#foot').style.visibility = 'hidden';
+}
+function hideFb(){ const fb = $('#fb'); if(fb){ fb.className = 'fb'; } const f = $('#foot'); if(f) f.style.visibility = ''; }
+const answerLine = it => `<span class="ans">${esc(primary(it))}</span> = ${esc(meaning(it))} ${spkBtn(it.ml, true)}`;
+const head = (q, s) => `<div><p class="q">${q}</p>${s && s.retry?`<span class="badge">↻ ${t('again')}</span>`:''}</div>`;
+
+/* ---------- exercises ---------- */
+EX.intro = (s, ex, foot) => {
+  const it = s.it;
+  const note = it.note ? `<div class="note">💡 ${esc(tx(it.note))}</div>` : '';
+  ex.innerHTML = `<div class="card teach"><span class="new">${t('newP')}</span><div class="emo">${esc(it.emoji)}</div>${reading(it, 'big')}
+    <div class="mean">${esc(meaning(it))}</div>${L()==='hi' ? `<div class="snd" style="font-size:14px">${esc(it.en)}</div>` : ''}
+    <div class="row" style="flex:none;gap:12px;justify-content:center">${spkBtn(it.ml)}${slowBtn(it.ml)}</div>${note}</div>`;
+  wireSpk(ex);
+  setTimeout(() => speak(it.ml), 250);
+  foot.innerHTML = `<button class="btn" id="chk">${t('cont')}</button>`; $('#chk').onclick = () => { sfx.tap(); next(); };
+};
+
+EX.hearMean = (s, ex, foot) => { // audio only -> meaning
+  const it = s.it, opts = shuffle([it].concat(distractors(it, 3, meaning)));
+  ex.innerHTML = `${head(t('qHearMean'), s)}<div class="prompt"><div class="kili-talk">${kili('talk')}</div>${spkBtn(it.ml)}${slowBtn(it.ml)}</div>
+    <div class="opts one">${opts.map((o,i) => `<button class="opt" data-i="${i}"><span class="oe">${esc(o.emoji)}</span>${esc(meaning(o))}</button>`).join('')}</div>`;
+  wireSpk(ex); setTimeout(() => speak(it.ml), 300);
+  mcq(s, ex, foot, opts, o => meaning(o) === meaning(it), () => answerLine(it));
+};
+EX.pickSound = (s, ex, foot) => { // meaning -> which sound
+  const it = s.it, opts = shuffle([it].concat(distractors(it, 2, x => x.ml)));
+  ex.innerHTML = `${head(`${t('qPick')} “${esc(meaning(it))}”?`, s)}<div class="prompt"><div style="font-size:72px;line-height:1">${esc(it.emoji)}</div></div>
+    <div class="opts one">${opts.map((o,i) => `<button class="opt sndopt" data-i="${i}"><span class="wave">🔊</span><span class="lbl">${i+1}</span><span class="rv">${esc(primary(o))}</span></button>`).join('')}</div>`;
+  ex.classList.add('hide-rv');
+  mcq(s, ex, foot, opts, o => o.ml === it.ml, () => answerLine(it), o => speak(o.ml));
+};
+EX.hearRead = (s, ex, foot) => { // audio -> which written-out sound
+  const it = s.it, opts = shuffle([it].concat(distractors(it, 2, x => primary(x))));
+  ex.innerHTML = `${head(t('qHearRead'), s)}<div class="prompt">${spkBtn(it.ml)}${slowBtn(it.ml)}</div>
+    <div class="opts one">${opts.map((o,i) => `<button class="opt" data-i="${i}"><span class="big-rd">${esc(primary(o))}</span></button>`).join('')}</div>`;
+  wireSpk(ex); setTimeout(() => speak(it.ml), 300);
+  mcq(s, ex, foot, opts, o => o.ml === it.ml, () => answerLine(it));
+};
+function mcq(s, ex, foot, opts, isRight, answer, onPick){
+  let sel = -1;
+  const chk = footCheck(foot, () => {
+    const ok = isRight(opts[sel]); ex.classList.remove('hide-rv');
+    $$('.opt', ex).forEach((b,i) => { b.disabled = true; if(isRight(opts[i])) b.classList.add('good'); else if(i === sel) b.classList.add('bad'); });
+    if(s.it) speak(s.it.ml);
+    grade(ok, s, ok ? '' : answer());
+  });
+  $$('.opt', ex).forEach(b => b.onclick = () => { sfx.tap(); $$('.opt', ex).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.i; chk.disabled = false; if(onPick) onPick(opts[sel]); });
+}
+
+EX.match = (s, ex, foot) => {
+  const items = s.items, left = shuffle(items), right = shuffle(items);
+  ex.innerHTML = `<p class="q">${t('qMatch')}</p><div class="match"><div class="col">${left.map(x => `<button class="opt" data-side="l" data-k="${x._k}"><span class="mrd">${esc(primary(x))}</span></button>`).join('')}</div>
+    <div class="col">${right.map(x => `<button class="opt" data-side="r" data-k="${x._k}" style="font-size:15px">${esc(x.emoji)} ${esc(meaning(x))}</button>`).join('')}</div></div>`;
+  foot.innerHTML = `<button class="btn" disabled>${t('qMatch')}</button>`;
+  let selL = null, selR = null, matched = 0, mistakes = 0;
+  const tryPair = () => {
+    if(!selL || !selR) return;
+    const a = selL, b = selR; selL = selR = null;
+    if(a.dataset.k === b.dataset.k){
+      sfx.good();
+      [a,b].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); setTimeout(() => x.classList.add('gone'), 260); });
+      if(++matched === items.length) setTimeout(() => {
+        if(mistakes === 0) mark(true); else { lesson.wrong++; lesson.combo = 0; progress(); }
+        showFb(true, `<div class="h">${praise()}</div>`, t('cont'), next); }, 450);
+    } else {
+      sfx.bad(); mistakes++;
+      [a,b].forEach(x => { x.classList.remove('sel'); x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 400); });
+    }
+  };
+  $$('.opt', ex).forEach(b => b.onclick = () => {
+    if(b.classList.contains('good')) return; sfx.tap();
+    if(b.dataset.side === 'l'){ if(selL) selL.classList.remove('sel'); selL = b; speak(items.find(x => x._k === b.dataset.k).ml); }
+    else { if(selR) selR.classList.remove('sel'); selR = b; }
+    b.classList.add('sel'); tryPair();
+  });
+};
+
+EX.build = (s, ex, foot) => { // dictation with word tiles
+  const it = s.it, norm = w => w.replace(/[?!.,।]/g,'');
+  const parts = primary(it).split(/\s+/).map(norm).filter(Boolean);
+  const extraParts = shuffle(knownItems().filter(x => x.ml !== it.ml)).flatMap(x => primary(x).split(/\s+/).map(norm)).filter(p => p && !parts.includes(p));
+  const bank = shuffle(parts.concat([...new Set(extraParts)].slice(0, 3)).map((p, i) => ({p, id:i})));
+  const ans = [];
+  ex.innerHTML = `${head(t('qBuild'), s)}<div class="prompt">${spkBtn(it.ml)}${slowBtn(it.ml)}</div>
+   <div class="hint-m">${esc(it.emoji)} ${esc(meaning(it))}</div>
+   <div class="answer" id="ans"></div><div class="tiles" id="bank">${bank.map(b => `<button class="tile small" data-id="${b.id}">${esc(b.p)}</button>`).join('')}</div>`;
+  wireSpk(ex); setTimeout(() => speak(it.ml), 300);
+  const chk = footCheck(foot, () => {
+    const ok = ans.map(a => a.p).join(' ') === parts.join(' ');
+    $$('.tile', ex).forEach(b => b.disabled = true); speak(it.ml);
+    grade(ok, s, ok ? '' : answerLine(it));
+  });
+  const draw = () => {
+    $('#ans').innerHTML = ans.map((a, i) => `<button class="tile small" data-ai="${i}">${esc(a.p)}</button>`).join('');
+    $$('#bank .tile').forEach(b => b.classList.toggle('used', ans.some(a => a.id === +b.dataset.id)));
+    $$('#ans .tile').forEach(b => b.onclick = () => { sfx.tap(); ans.splice(+b.dataset.ai, 1); draw(); });
+    chk.disabled = !ans.length;
+  };
+  $$('#bank .tile').forEach(b => b.onclick = () => { if(b.classList.contains('used')) return; sfx.tap(); ans.push(bank.find(x => x.id === +b.dataset.id)); draw(); });
+  draw();
+};
+
+/* repeat after me */
+function speakPanel(host, it, onDone){
+  let tries = 0, busy = false;
+  const can = canListen();
+  host.innerHTML = `<div class="saybox">${can
+      ? `<button class="mic" id="mic" aria-label="${t('tapMic')}"><span>🎙️</span></button><div class="mic-l" id="micl">${t('tapMic')}</div>`
+      : `<div class="mic-l small">${recBroken==='language'&&NATIVE?t(IOS?'noLangRecIos':'noLangRec'):recBroken==='denied'?t('micDenied'):t('noMic')}</div><div class="mic-l"><b>${t('selfSay')}</b></div><button class="btn gold" id="isaid">${t('iSaid')}</button>`}
+      <div class="heard" id="heard"></div></div>`;
+  if(!can){ $('#isaid', host).onclick = () => { sfx.good(); onDone({ok:true, stars:1, self:true}); }; return; }
+  const mic = $('#mic', host), lab = $('#micl', host), out = $('#heard', host);
+  mic.onclick = async () => {
+    if(busy) return; busy = true; tries++;
+    sfx.mic(); mic.classList.add('on'); lab.textContent = t('listening'); out.innerHTML = '';
+    const r = await listen();
+    mic.classList.remove('on'); busy = false;
+    if(!host.isConnected) return;
+    if(!r.ok){
+      if(r.error === 'denied'){ recBroken = 'denied'; toast(t('micDenied'), 3500); speakPanel(host, it, onDone); return; }
+      if(recBroken){ speakPanel(host, it, onDone); return; }
+      sfx.bad(); lab.textContent = t('noHear'); if(tries >= 2) offerSkip(); return;
+    }
+    const sc = scoreSpeech(it, r.texts);
+    const stars = sc.score >= 0.8 ? 3 : sc.score >= 0.62 ? 2 : sc.score >= 0.45 ? 1 : 0;
+    out.innerHTML = `<div class="hl">${t('heard')}:</div><div class="ht">“${esc(sc.latin || '…')}”</div><div class="hs">${'⭐'.repeat(stars)}<span style="opacity:.25">${'⭐'.repeat(3-stars)}</span></div>`;
+    if(stars >= 1){ lab.textContent = stars >= 2 ? t('great') : t('good'); onDone({ok:true, stars}); }
+    else { sfx.bad(); lab.textContent = t('close'); speak(it.ml, {slow:true}); if(tries >= 2) offerSkip(); }
+  };
+  function offerSkip(){ if($('#skipsay', host)) return; const b = document.createElement('button'); b.className = 'btn ghost'; b.id = 'skipsay'; b.textContent = t('skip'); b.onclick = () => onDone({ok:false, stars:0}); host.firstElementChild.appendChild(b); }
+}
+EX.speak = (s, ex, foot) => {
+  const it = s.it;
+  ex.innerHTML = `${head(t('qSpeak'), s)}<div class="card teach"><div class="emo sm">${esc(it.emoji||'🗣️')}</div>${reading(it, 'big')}<div class="mean">${esc(meaning(it))}</div>
+    <div class="row" style="flex:none;gap:12px;justify-content:center">${spkBtn(it.ml)}${slowBtn(it.ml)}</div></div><div id="say"></div>`;
+  wireSpk(ex); setTimeout(() => speak(it.ml), 250);
+  foot.innerHTML = `<button class="btn ghost" id="quiet">🔇 ${t('cantTalk')}</button>`;
+  $('#quiet').onclick = () => { S.quietUntil = Date.now() + 15*60*1000; save(); toast(t('quietOn')); lesson.steps = lesson.steps.filter((x, i) => i <= lesson.i || x.k !== 'speak'); next(); };
+  speakPanel($('#say', ex), it, r => {
+    if(r.ok){ lesson.spoke++; S.said[it.ml] = (S.said[it.ml]||0) + 1; S.stars[it.ml] = Math.max(S.stars[it.ml]||0, r.stars||1); save(); mark(true);
+      showFb(true, `<div class="h">${r.self ? '' : '⭐'.repeat(r.stars) + ' '}${praise()}</div>`, t('cont'), next); }
+    else { lesson.combo = 0; progress(); next(); }
+  });
+};
+
+/* conversations */
+const FEM = ['👩','👵','👩‍💼','👩‍🦱','👧'];
+const castPitch = u => FEM.includes(u.talk.cast.a.emoji) ? 1.25 : 0.8;
+function bubble(u, line, i, hidden){
+  const me = line.who === 'you';
+  return `<div class="cl ${me?'me':''} ${hidden?'wait':''}" data-i="${i}"><div class="av">${me?'🙋':u.talk.cast.a.emoji}</div>
+   <button class="cb" data-i="${i}"><div class="p">${esc(primary(line))}</div>${secondary(line)?`<div class="s">${esc(secondary(line))}</div>`:''}${S.showMl?`<div class="s ml">${esc(line.ml)}</div>`:''}<div class="mn">${esc(meaning(line))}</div></button></div>`;
+}
+async function playChat(u, root){
+  const lines = u.talk.lines, pitchA = castPitch(u), token = {}; root._tok = token;
+  $$('.cl', root).forEach(el => el.classList.add('wait'));
+  for(let i = 0; i < lines.length; i++){
+    if(root._tok !== token || !root.isConnected) return;
+    const el = $(`.cl[data-i="${i}"]`, root); if(el){ el.classList.remove('wait'); el.classList.add('now'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+    await speak(lines[i].ml, {pitch: lines[i].who === 'you' ? 1 : pitchA});
+    if(el) el.classList.remove('now');
+    await wait(350);
+  }
+}
+EX.chat = (s, ex, foot) => {
+  const u = s.l.u, tk = u.talk;
+  ex.innerHTML = `<div class="scene card"><div class="sc-e">${tk.cast.a.emoji}</div><div><div class="sc-t">${t('scene')}: ${esc(tx(tk.cast.a.name))}</div><div class="sub" style="margin:0">${esc(tx(tk.scene))}</div></div></div>
+   <p class="q" style="margin:4px 0 0">${t('listenChat')}</p><div class="sub" style="margin:0">${t('tapMeaning')}</div>
+   <div class="chat" id="chat">${tk.lines.map((x, i) => bubble(u, x, i, true)).join('')}</div>`;
+  const chat = $('#chat', ex);
+  $$('.cb', chat).forEach(b => b.onclick = () => { const i = +b.dataset.i; b.parentElement.classList.remove('wait'); b.classList.toggle('show'); chat._tok = null; speak(tk.lines[i].ml, {pitch: tk.lines[i].who === 'you' ? 1 : castPitch(u)}); });
+  foot.innerHTML = `<div class="row"><button class="btn ghost" id="again">${t('playChat')}</button><button class="btn" id="chk">${t('cont')}</button></div>`;
+  $('#again').onclick = () => { sfx.tap(); playChat(u, chat); };
+  $('#chk').onclick = () => { sfx.tap(); chat._tok = null; next(); };
+  setTimeout(() => playChat(u, chat), 400);
+};
+EX.chatQ = (s, ex, foot) => {
+  const u = s.l.u, q = s.q, order = shuffle(q.opts.map((o, i) => i));
+  ex.innerHTML = `${head(tx(q.q), s)}<div class="prompt"><button class="btn ghost" id="rep" style="width:auto;padding:10px 18px">${t('replay')}</button></div>
+   <div class="chat mini" id="chat" style="display:none">${u.talk.lines.map((x, i) => bubble(u, x, i, true)).join('')}</div>
+   <div class="opts one">${order.map((oi, i) => `<button class="opt" data-i="${i}">${esc(tx(q.opts[oi]))}</button>`).join('')}</div>`;
+  $('#rep', ex).onclick = () => { sfx.tap(); const c = $('#chat', ex); c.style.display = ''; playChat(u, c); };
+  mcq(s, ex, foot, order, oi => oi === q.a, () => esc(tx(q.opts[q.a])));
+};
+EX.role = (s, ex, foot) => { // play the conversation; at each of your lines, pick what to say
+  const u = s.l.u, lines = u.talk.lines, pitchA = castPitch(u);
+  ex.innerHTML = `<p class="q">${t('roleplay')}</p><div class="chat" id="chat"></div><div id="pick"></div>`;
+  const chat = $('#chat', ex), pk = $('#pick', ex); let i = 0, errs = 0;
+  const wireBubbles = () => $$('.cb', chat).forEach(b => b.onclick = () => { b.classList.toggle('show'); const ln = lines[+b.dataset.i]; speak(ln.ml, {pitch: ln.who === 'you' ? 1 : pitchA}); });
+  const add = async (line, pitch) => {
+    chat.insertAdjacentHTML('beforeend', bubble(u, line, i)); const el = chat.lastElementChild; el.classList.add('now'); el.scrollIntoView({block:'nearest', behavior:'smooth'});
+    wireBubbles(); await speak(line.ml, {pitch}); el.classList.remove('now'); i++; await wait(250);
+  };
+  const step = async () => {
+    if(!lesson || !chat.isConnected) return;
+    if(i >= lines.length){ if(errs === 0) mark(true); else { lesson.wrong++; lesson.combo = 0; progress(); }
+      showFb(true, `<div class="h">${praise()}</div>`, t('cont'), next); return; }
+    const line = lines[i];
+    if(line.who === 'a'){ await add(line, pitchA); step(); return; }
+    const others = shuffle(ALL_YOU.filter(x => x.ml !== line.ml && x._u !== u.id)).slice(0, 2);
+    const opts = shuffle([line].concat(others));
+    pk.innerHTML = `<div class="yt">🙋 ${t('yourTurn')}</div><div class="opts one">${opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="big-rd">${esc(primary(o))}</span><small class="om">${esc(meaning(o))}</small></button>`).join('')}</div>`;
+    pk.scrollIntoView({block:'end', behavior:'smooth'});
+    $$('.opt', pk).forEach(b => b.onclick = async () => {
+      const o = opts[+b.dataset.j];
+      if(o.ml !== line.ml){ errs++; sfx.bad(); b.classList.add('bad'); b.disabled = true; return; }
+      sfx.good(); pk.innerHTML = '';
+      await add(line, 1); step();
+    });
+  };
+  step();
+};
+
+/* ---------- finish ---------- */
+function finishLesson(){
+  const L_ = lesson; const acc = L_.right + L_.wrong ? L_.right / (L_.right + L_.wrong) : 1;
+  const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
+  const xp = (L_.review ? 5 : 10) + (L_.wrong === 0 ? 5 : 0) + Math.floor(L_.maxCombo / 3) + L_.spoke;
+  const wasGoal = (S.days[today()]||0) >= S.goal;
+  const grew = addXp(xp);
+  if(L_.l){ const prev = S.done[L_.l.id] || {}; S.done[L_.l.id] = {stars:Math.max(prev.stars||0, stars)}; save(); }
+  const hitGoal = !wasGoal && (S.days[today()]||0) >= S.goal;
+  const msg = hitGoal ? `🎯 ${t('goal')}! ` : '';
+  app.innerHTML = `<main class="screen"><div class="done-screen">${kili('happy').replace('<svg','<svg class="kili"')}
+   <h2 style="font-size:30px;color:var(--leaf)">${t('done')}</h2>
+   <div class="big-stars">${[0,1,2].map(i => `<span class="${i<stars?'':'off'}" style="animation-delay:${.2+i*.18}s">⭐</span>`).join('')}</div>
+   <div style="font-size:22px">${praise()}</div>
+   <div class="stats"><div class="stat"><div class="l">${t('xp')}</div><div class="v">+${xp}</div></div><div class="stat"><div class="l">${t('acc')}</div><div class="v">${Math.round(acc*100)}%</div></div><div class="stat"><div class="l">🗣️</div><div class="v">${L_.spoke}</div></div></div>
+   ${grew ? `<div class="card" style="width:100%;font-weight:800;font-size:18px">🔥 ${streakNow()} ${t('dayStreak')}! ${msg}</div>` : (msg ? `<div class="card" style="width:100%;font-weight:800">${msg}</div>` : '')}
+   ${herCard(herLine(L_.l))}
+   <button class="btn" id="home" style="margin-top:8px">${t('cont')}</button></div></main><canvas id="confetti"></canvas>`;
+  wireSpk(app); sfx.win(); confetti();
+  lesson = null;
+  $('#home').onclick = () => { sfx.tap(); tab = L_.backTab || 'learn'; render(); };
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('#confetti'); if(!c) return; const r = app.getBoundingClientRect(); c.width = r.width; c.height = r.height; const x = c.getContext('2d');
+  const cols = ['#2fae62','#e0a113','#13808f','#e0332a','#ef7fa8','#f2b93b'];
+  const P = Array.from({length:110}, () => ({x:r.width/2, y:r.height*0.35, vx:(Math.random()-.5)*12, vy:-Math.random()*12-4, s:Math.random()*7+4, c:pick(cols), r:Math.random()*6, vr:(Math.random()-.5)*.3}));
+  let f = 0; (function step(){ x.clearRect(0,0,c.width,c.height); P.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); });
+    if(++f < 150 && document.body.contains(c)) requestAnimationFrame(step); else x.clearRect(0,0,c.width,c.height); })();
+}
+
+/* ---------- practice ---------- */
+function practiceScreen(){
+  const items = learnedItems(), any = items.length >= 4;
+  const card = (id, ic, bg, title, d, lock) => `<button class="pcard" data-p="${id}" ${lock?'style="opacity:.55"':''}><span class="ic" style="background:${bg}">${ic}</span><span><div class="t">${title}</div><div class="d">${lock ? t('needLesson') : d}</div></span></button>`;
+  shell(`<h2>${t('practice')}</h2><p class="sub">${L()==='hi'?'रोज़ थोड़ा खेलें, ताकि याद बना रहे।':'Play a little every day so it sticks.'}</p><div class="stack">
+    ${card('blitz','⚡','var(--gold-soft)',t('blitz'),t('blitzD')+(S.blitzBest?` · ${t('bestS')}: ${S.blitzBest}`:''),!any)}
+    ${card('drill','🎙️','var(--teal-soft)',t('drill'),t('drillD'),!any)}
+    ${card('review','🔁','var(--leaf-soft)',t('review'),t('reviewD'),!any)}</div>`);
+  $$('[data-p]').forEach(b => b.onclick = () => {
+    const p = b.dataset.p; sfx.tap();
+    if(!any){ toast(t('needLesson')); return; }
+    if(p === 'review') startLesson(null, true, mixSteps(items, 9), 'practice');
+    if(p === 'drill') startLesson(null, true, shuffle(items).slice(0, 6).map(it => ({k:'speak', it})), 'practice', true);
+    if(p === 'blitz') blitz();
+  });
+}
+function stopBlitz(){ if(blitzTimer){ clearInterval(blitzTimer); blitzTimer = null; } }
+function blitz(){
+  const pool = learnedItems();
+  let left = 60, score = 0, streak = 0, cur = null;
+  app.innerHTML = `<div class="lesson-top"><button class="x" id="quit">✕</button><div class="bar"><i id="prog" style="width:100%;background:var(--gold)"></i></div><div class="timer" id="tm">60</div></div>
+   <section class="ex" id="ex"></section><div style="text-align:center;padding:10px;font-weight:800;font-size:20px" id="sc">⭐ 0</div><canvas id="confetti"></canvas>`;
+  $('#quit').onclick = () => { stopBlitz(); tab = 'practice'; render(); };
+  const ask = () => {
+    if(!$('#ex') || !blitzTimer) return;
+    let it; do { it = pick(pool); } while(pool.length > 1 && cur && it.ml === cur.ml); cur = it;
+    const opts = shuffle([it].concat(distractors(it, 3, meaning, pool)));
+    $('#ex').innerHTML = `<div class="prompt pop">${spkBtn(it.ml)}</div><div class="opts">${opts.map((o,i) => `<button class="opt" data-i="${i}"><span class="oe">${esc(o.emoji)}</span><span style="font-size:15px">${esc(meaning(o))}</span></button>`).join('')}</div>`;
+    wireSpk($('#ex')); speak(it.ml);
+    $$('#ex .opt').forEach(b => b.onclick = () => {
+      const ok = meaning(opts[+b.dataset.i]) === meaning(it);
+      $$('#ex .opt').forEach(x => x.disabled = true);
+      if(ok){ score++; streak++; left = Math.min(60, left + 1); b.classList.add('good'); sfx.good(); }
+      else { streak = 0; b.classList.add('bad'); sfx.bad(); $$('#ex .opt').forEach((x,i) => { if(meaning(opts[i]) === meaning(it)) x.classList.add('good'); }); }
+      $('#sc').textContent = `⭐ ${score}${streak>=3?'  🔥'+streak:''}`;
+      setTimeout(ask, ok ? 450 : 1100);
+    });
+  };
+  blitzTimer = setInterval(() => {
+    left--; const tm = $('#tm'); if(!tm){ stopBlitz(); return; }
+    tm.textContent = left; tm.classList.toggle('low', left <= 10); $('#prog').style.width = (left/60*100)+'%';
+    if(left <= 0){ stopBlitz(); hush();
+      const best = score > S.blitzBest; if(best) S.blitzBest = score; const grew = addXp(Math.max(1, score));
+      app.innerHTML = `<main class="screen"><div class="done-screen">${kili('happy').replace('<svg','<svg class="kili"')}<h2 style="font-size:30px">${t('time')}</h2>
+        <div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><div class="l">${t('score')}</div><div class="v">${score}</div></div><div class="stat"><div class="l">${t('bestS')}</div><div class="v">${S.blitzBest}${best?' 🎉':''}</div></div></div>
+        ${grew?`<div class="card" style="width:100%;font-weight:800">🔥 ${streakNow()} ${t('dayStreak')}!</div>`:''}
+        <button class="btn gold" id="again">${t('playAgain')}</button><button class="btn ghost" id="back">${t('home')}</button></div></main><canvas id="confetti"></canvas>`;
+      sfx.win(); if(best) confetti();
+      $('#again').onclick = blitz; $('#back').onclick = () => { tab = 'practice'; render(); };
+    }
+  }, 1000);
+  ask();
+}
+
+/* ---------- phrasebook ---------- */
+function phrasebook(){
+  const learned = new Set(learnedItems().map(x => x._k));
+  let h = `<h2>${t('phrasebook')}</h2><p class="sub">${t('phrasebookD')}</p>`;
+  UNITS.forEach(u => {
+    const n = u._items.filter(x => learned.has(x._k)).length;
+    h += `<div class="sec-t">${u.icon} ${esc(tx(u.title))} <small>${n}/${u._items.length} ${t('learned')}</small></div><div class="card pb">` + u._items.map(it =>
+      `<button class="pbr ${learned.has(it._k)?'':'new'}" data-say="${esc(it.ml)}"><span class="e">${esc(it.emoji)}</span><span class="w"><b>${esc(primary(it))}</b>${secondary(it)?`<small>${esc(secondary(it))}</small>`:''}${S.showMl?`<small class="ml">${esc(it.ml)}</small>`:''}<i>${esc(meaning(it))}</i></span><span class="pk">🔊</span></button>`).join('') + '</div>';
+  });
+  shell(h); wireSpk($('#scr'));
+}
+
+/* ---------- me ---------- */
+function meScreen(){
+  const rounds = Object.keys(S.done).length;
+  const days = []; for(let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+  const max = Math.max(S.goal, ...days.map(d => S.days[dkey(d)]||0));
+  const wd = L()==='hi' ? ['र','सो','मं','बु','गु','शु','श'] : ['S','M','T','W','T','F','S'];
+  const seg = (id, vals, cur) => `<div class="seg" data-set="${id}">${vals.map(([v,l]) => `<button data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+  shell(`<div class="kili-say">${kili('happy')}<div class="bubble"><b>${t('greatJob')}!</b> ${S.xp} XP · 🔥 ${streakNow()}</div></div>
+   <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+    <div class="stat"><div class="l">${t('totalXp')}</div><div class="v">⭐ ${S.xp}</div></div><div class="stat"><div class="l" style="background:#e8641c">${t('bestStreak')}</div><div class="v">🔥 ${S.best}</div></div>
+    <div class="stat"><div class="l" style="background:var(--leaf)">${t('rounds')}</div><div class="v">${rounds} / ${LESSONS.length}</div></div><div class="stat"><div class="l" style="background:var(--teal)">${t('spoken')}</div><div class="v">🗣️ ${Object.keys(S.said).length}</div></div></div>
+   <div class="sec-t">${t('thisWeek')}</div><div class="card"><div class="week">${days.map(d => { const v = S.days[dkey(d)]||0; return `<div class="d ${dkey(d)===today()?'today':''}"><b>${v||''}</b><i style="height:${Math.max(4, v/max*80)}px"></i><span>${wd[d.getDay()]}</span></div>`; }).join('')}</div>
+   <div style="font-size:13px;color:var(--mute);margin-top:6px">${t('goal')}: ${S.goal} XP</div></div>
+   <div class="sec-t">${t('settings')}</div><div class="card">
+    <div class="set"><span>${t('explain')}</span>${seg('lang',[['en','English'],['hi','हिंदी']],S.lang)}</div>
+    <div class="set"><span>${t('readHelp')}</span>${seg('read',[['latin','abc'],['deva','अआ'],['both',t('both')]],readMode())}</div>
+    <div class="set"><span>${t('mlScript')}</span>${seg('ml',[['1',t('on')],['0',t('off')]],S.showMl?'1':'0')}</div>
+    <div class="set"><span>${t('goal')}</span>${seg('goal',[[10,'10'],[20,'20'],[40,'40']],S.goal)}</div>
+    <div class="set"><span>${t('sound')}</span>${seg('sound',[['1',t('on')],['0',t('off')]],S.sound?'1':'0')}</div>
+    <div class="set"><button class="btn ghost" id="reset" style="font-size:14px;padding:10px">${t('reset')}</button></div></div>`);
+  $$('[data-set]').forEach(sg => $$('button', sg).forEach(b => b.onclick = () => { sfx.tap(); const k = sg.dataset.set, v = b.dataset.v;
+    if(k === 'lang') S.lang = v; if(k === 'read') S.read = v; if(k === 'ml') S.showMl = v === '1'; if(k === 'goal') S.goal = +v; if(k === 'sound') S.sound = v === '1'; save(); render(); }));
+  let armed = false; $('#reset').onclick = e => { if(!armed){ armed = true; e.target.textContent = t('resetSure'); e.target.classList.add('red'); e.target.style.color = '#fff'; return; }
+    try{ localStorage.removeItem(KEY); }catch(_){ } S = JSON.parse(JSON.stringify(DEF)); render(); };
+}
+
+/* ---------- modal ---------- */
+function openModal(html){ closeModal(); const d = document.createElement('div'); d.className = 'scrim'; d.innerHTML = `<div class="sheet">${html}</div>`; d.onclick = e => { if(e.target === d) closeModal(); }; app.appendChild(d); modalOpen = d; }
+function closeModal(){ if(modalOpen){ modalOpen.remove(); modalOpen = null; } }
+
+/* ---------- android back ---------- */
+window.kiliBack = function(){
+  if(modalOpen){ closeModal(); return true; }
+  if(lesson){ askQuit(); return true; }
+  if(blitzTimer){ stopBlitz(); tab = 'practice'; render(); return true; }
+  if(!$('.tabs') && S.lang){ render(); return true; }
+  if(S.lang && tab !== 'learn'){ tab = 'learn'; render(); return true; }
+  return false;
+};
+window.__kili = {scoreSpeech, mlToLatin, LESSONS};
+
+render();
+})();
+</script><script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script></body></html>
